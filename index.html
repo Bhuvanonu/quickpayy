@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QuickPay</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f5;
+    --bg3: #eeeeee;
+    --border: #e0e0e0;
+    --text: #111111;
+    --text2: #555555;
+    --text3: #888888;
+    --black: #111111;
+    --white: #ffffff;
+    --success: #1a7a4a;
+    --danger: #c0392b;
+    --warning: #b8860b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  
+  /* ── SCREENS ── */
+  .screen { display:none; min-height:100vh; flex-direction:column; }
+  .screen.active { display:flex; }
+
+  /* ── AUTH ── */
+  .auth-wrap { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; }
+  .auth-logo { font-size:32px; font-weight:700; letter-spacing:-1px; margin-bottom:8px; }
+  .auth-logo span { color:var(--text3); }
+  .auth-sub { font-size:13px; color:var(--text3); margin-bottom:40px; letter-spacing:2px; text-transform:uppercase; }
+  .auth-card { width:100%; max-width:380px; border:1.5px solid var(--border); border-radius:16px; padding:32px 28px; background:var(--bg); }
+  .auth-title { font-size:20px; font-weight:700; margin-bottom:24px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text2); display:block; margin-bottom:6px; }
+  .form-group input { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:15px; font-family:'DM Sans',sans-serif; background:var(--bg2); color:var(--text); outline:none; transition:border-color .2s; }
+  .form-group input:focus { border-color:var(--black); background:var(--white); }
+  .btn-primary { width:100%; background:var(--black); color:var(--white); border:none; border-radius:10px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:opacity .2s, transform .1s; }
+  .btn-primary:active { transform:scale(.98); opacity:.85; }
+  .btn-outline { width:100%; background:transparent; color:var(--black); border:1.5px solid var(--black); border-radius:10px; padding:13px; font-size:15px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; }
+  .btn-outline:hover { background:var(--black); color:var(--white); }
+  .auth-switch { text-align:center; margin-top:20px; font-size:13px; color:var(--text3); }
+  .auth-switch a { color:var(--black); font-weight:600; cursor:pointer; text-decoration:none; }
+  .error-msg { background:#fff0f0; border:1px solid #fcc; color:var(--danger); padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px; display:none; }
+
+  /* ── TOP BAR ── */
+  .topbar { background:var(--white); border-bottom:1.5px solid var(--border); padding:14px 18px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+  .topbar-title { font-size:17px; font-weight:700; }
+  .topbar-right { display:flex; gap:8px; align-items:center; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav { background:var(--white); border-top:1.5px solid var(--border); display:flex; position:fixed; bottom:0; left:0; right:0; z-index:100; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 4px 8px; cursor:pointer; font-size:10px; font-weight:600; letter-spacing:.5px; color:var(--text3); transition:color .2s; gap:3px; }
+  .nav-item.active { color:var(--black); }
+  .nav-item svg { width:22px; height:22px; }
+  .page-content { flex:1; overflow-y:auto; padding:16px; padding-bottom:80px; }
+
+  /* ── HOME ── */
+  .ratio-banner { background:var(--black); color:var(--white); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .ratio-label { font-size:11px; opacity:.6; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .ratio-value { font-size:26px; font-weight:700; font-family:'DM Mono',monospace; }
+  .ratio-row { display:flex; gap:10px; margin-top:12px; }
+  .ratio-badge { background:rgba(255,255,255,.15); border-radius:8px; padding:6px 10px; font-size:12px; font-weight:600; }
+  .balance-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .balance-card { background:var(--bg2); border-radius:12px; padding:14px; border:1.5px solid var(--border); }
+  .balance-card .bc-label { font-size:11px; color:var(--text3); font-weight:600; letter-spacing:.5px; margin-bottom:4px; }
+  .balance-card .bc-value { font-size:18px; font-weight:700; font-family:'DM Mono',monospace; }
+  .bank-linked { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .bank-icon { width:36px; height:36px; background:var(--black); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .bank-icon svg { width:20px; height:20px; color:white; }
+  .bank-info .bi-name { font-size:13px; font-weight:600; }
+  .bank-info .bi-sub { font-size:11px; color:var(--text3); }
+  .deposit-btn { background:var(--black); color:var(--white); border:none; border-radius:10px; padding:12px 20px; font-size:14px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; margin-left:auto; }
+  .tutorial-section { margin-bottom:16px; }
+  .section-title { font-size:13px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--text3); margin-bottom:10px; }
+  .tutorial-item { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+  .tutorial-item .ti-text { font-size:13px; font-weight:500; }
+  .tutorial-item .ti-badge { background:var(--black); color:var(--white); font-size:10px; font-weight:700; padding:4px 8px; border-radius:20px; }
+
+  /* ── DEPOSIT ── */
+  .tab-row { display:flex; background:var(--bg2); border-radius:10px; padding:4px; margin-bottom:18px; }
+  .tab-btn { flex:1; padding:9px; text-align:center; font-size:13px; font-weight:600; border-radius:8px; cursor:pointer; transition:all .2s; color:var(--text3); border:none; background:transparent; font-family:'DM Sans',sans-serif; }
+  .tab-btn.active { background:var(--black); color:var(--white); }
+  .task-header { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; text-align:center; }
+  .task-header p { font-size:13px; color:var(--text2); margin-bottom:2px; }
+  .task-header b { font-size:13px; }
+  .sort-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .sort-btn { background:var(--bg2); border:1.5px solid var(--border); border-radius:8px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer; color:var(--text2); border:1.5px solid var(--border); font-family:'DM Sans',sans-serif; }
+  .sort-btn.active { background:var(--black); color:var(--white); border-color:var(--black); }
+  .refresh-btn { background:none; border:1.5px solid var(--border); border-radius:8px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--text2); display:flex; align-items:center; gap:4px; }
+  .task-list { display:flex; flex-direction:column; gap:10px; }
+  .task-card { background:var(--white); border:1.5px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; justify-content:space-between; }
+  .task-card .tc-amount { font-size:17px; font-weight:700; font-family:'DM Mono',monospace; }
+  .task-card .tc-income { font-size:12px; color:var(--success); font-weight:600; margin-top:2px; }
+  .task-card .tc-quota { font-size:11px; color:var(--text3); margin-top:1px; }
+  .buy-btn { background:var(--black); color:var(--white); border:none; border-radius:8px; padding:10px 18px; font-size:13px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+
+  /* ── UPI ── */
+  .upi-tabs { display:flex; border-bottom:1.5px solid var(--border); margin-bottom:18px; }
+  .upi-tab { flex:1; padding:12px; text-align:center; font-size:13px; font-weight:600; cursor:pointer; color:var(--text3); border-bottom:2px solid transparent; transition:all .2s; }
+  .upi-tab.active { color:var(--black); border-bottom-color:var(--black); }
+  .account-card { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:16px; margin-bottom:10px; }
+  .account-card .ac-num { font-size:14px; font-weight:700; font-family:'DM Mono',monospace; margin-bottom:4px; }
+  .account-card .ac-name { font-size:13px; color:var(--text2); margin-bottom:8px; }
+  .ac-status { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; }
+  .ac-status.enabled { background:#e8f5e9; color:var(--success); }
+  .ac-status.disabled { background:#fce4e4; color:var(--danger); }
+  .ac-toggle-row { display:flex; gap:8px; margin-top:10px; }
+  .ac-toggle { flex:1; padding:8px; border-radius:8px; border:1.5px solid var(--border); font-size:12px; font-weight:600; cursor:pointer; text-align:center; background:var(--white); font-family:'DM Sans',sans-serif; }
+  .ac-toggle.sel { background:var(--black); color:var(--white); border-color:var(--black); }
+  .add-account-btn { width:100%; border:1.5px dashed var(--border); background:none; border-radius:12px; padding:14px; font-size:14px; font-weight:600; cursor:pointer; color:var(--text3); font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; }
+  .notice-box { background:var(--bg2); border:1.5px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:8px; }
+
+  /* ── TEAM ── */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .stat-card { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:14px; }
+  .stat-card .sc-val { font-size:22px; font-weight:700; font-family:'DM Mono',monospace; }
+  .stat-card .sc-label { font-size:11px; color:var(--text3); font-weight:600; letter-spacing:.5px; margin-top:2px; }
+  .invite-box { background:var(--black); color:var(--white); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .invite-box .ib-label { font-size:11px; opacity:.6; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+  .invite-box .ib-code { font-size:13px; font-family:'DM Mono',monospace; word-break:break-all; background:rgba(255,255,255,.1); padding:10px; border-radius:8px; margin-bottom:10px; }
+  .copy-btn { background:var(--white); color:var(--black); border:none; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; }
+  .empty-state { text-align:center; padding:40px 20px; color:var(--text3); font-size:14px; }
+  .empty-state svg { width:48px; height:48px; opacity:.3; margin-bottom:12px; }
+
+  /* ── ME ── */
+  .profile-header { background:var(--black); color:var(--white); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .ph-quota { font-size:28px; font-weight:700; font-family:'DM Mono',monospace; }
+  .ph-label { font-size:11px; opacity:.6; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .ph-reward { font-size:13px; opacity:.7; margin-top:6px; }
+  .action-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .action-btn { background:var(--bg2); border:1.5px solid var(--border); border-radius:12px; padding:14px; text-align:center; cursor:pointer; font-size:13px; font-weight:600; }
+  .action-btn svg { width:22px; height:22px; margin-bottom:6px; }
+  .menu-list { border:1.5px solid var(--border); border-radius:14px; overflow:hidden; }
+  .menu-item { display:flex; align-items:center; justify-content:space-between; padding:15px 16px; border-bottom:1px solid var(--border); cursor:pointer; font-size:14px; font-weight:500; }
+  .menu-item:last-child { border-bottom:none; }
+  .menu-item:active { background:var(--bg2); }
+  .menu-item svg { width:16px; height:16px; color:var(--text3); }
+
+  /* ── MODAL ── */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; display:none; align-items:flex-end; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--white); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:24px; max-height:90vh; overflow-y:auto; animation:slideUp .3s ease; }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 20px; }
+  .modal-title { font-size:17px; font-weight:700; margin-bottom:20px; }
+  .payment-amount { font-size:28px; font-weight:700; font-family:'DM Mono',monospace; text-align:center; margin-bottom:6px; }
+  .payment-timer { text-align:center; font-size:12px; color:var(--danger); font-weight:600; margin-bottom:20px; font-family:'DM Mono',monospace; }
+  .payment-methods { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .pay-method { border:1.5px solid var(--border); border-radius:10px; padding:14px; text-align:center; cursor:pointer; font-size:12px; font-weight:600; transition:all .2s; }
+  .pay-method.active { border-color:var(--black); background:var(--black); color:var(--white); }
+  .upi-id-box { background:var(--bg2); border:1.5px solid var(--border); border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .upi-id-text { font-size:13px; font-family:'DM Mono',monospace; font-weight:600; word-break:break-all; }
+  .copy-small { background:var(--black); color:var(--white); border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+  .utr-input { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:15px; font-family:'DM Mono',monospace; background:var(--bg2); color:var(--text); outline:none; margin-bottom:14px; }
+  .utr-input:focus { border-color:var(--black); background:var(--white); }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:var(--black); color:var(--white); padding:12px 20px; border-radius:10px; font-size:13px; font-weight:600; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; max-width:80vw; text-align:center; }
+  .toast.show { opacity:1; }
+
+  /* ── HISTORY SCREEN ── */
+  .history-item { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+  .history-item:last-child { border-bottom:none; }
+  .hi-left .hi-type { font-size:14px; font-weight:600; }
+  .hi-left .hi-date { font-size:11px; color:var(--text3); margin-top:2px; font-family:'DM Mono',monospace; }
+  .hi-right .hi-amount { font-size:14px; font-weight:700; font-family:'DM Mono',monospace; }
+  .hi-right .hi-status { font-size:11px; font-weight:600; margin-top:2px; text-align:right; }
+  .status-success { color:var(--success); }
+  .status-pending { color:var(--warning); }
+  .status-failed { color:var(--danger); }
+
+  /* ── ADD ACCOUNT MODAL ── */
+  .add-acct-form { }
+
+  /* spinner */
+  .spinner { width:20px; height:20px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin .7s linear infinite; display:inline-block; vertical-align:middle; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* withdraw modal */
+  .wd-info { background:var(--bg2); border-radius:10px; padding:12px 14px; font-size:13px; margin-bottom:14px; }
+  .wd-info b { font-size:15px; display:block; margin-top:2px; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════
+     SCREEN: AUTH
+══════════════════════════════ -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-wrap">
+    <div class="auth-logo">Quick<span>Pay</span></div>
+    <div class="auth-sub">Digital Payments Platform</div>
+
+    <!-- LOGIN CARD -->
+    <div class="auth-card" id="card-login">
+      <div class="auth-title">Log In</div>
+      <div class="error-msg" id="login-err"></div>
+      <div class="form-group">
+        <label>Phone / Email</label>
+        <input type="text" id="login-id" placeholder="Enter phone or email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">LOG IN</button>
+      <div class="auth-switch">Don't have an account? <a onclick="showRegister()">Register Now</a></div>
+      <div class="auth-switch" style="margin-top:8px"><a onclick="showForgot()">Forget Password</a></div>
+    </div>
+
+    <!-- REGISTER CARD -->
+    <div class="auth-card" id="card-register" style="display:none">
+      <div class="auth-title">Register</div>
+      <div class="error-msg" id="reg-err"></div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="reg-phone" placeholder="Enter phone number">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="Enter email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Create password">
+      </div>
+      <div class="form-group">
+        <label>Invite Code (optional)</label>
+        <input type="text" id="reg-invite" placeholder="Invite code">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">REGISTER</button>
+      <div class="auth-switch">Already have an account? <a onclick="showLogin()">Login Now</a></div>
+    </div>
+
+    <!-- FORGOT CARD -->
+    <div class="auth-card" id="card-forgot" style="display:none">
+      <div class="auth-title">Reset Password</div>
+      <div class="form-group">
+        <label>Phone / Email</label>
+        <input type="text" id="forgot-id" placeholder="Enter registered phone or email">
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="forgot-pass" placeholder="New password">
+      </div>
+      <button class="btn-primary" onclick="doForgot()">RESET PASSWORD</button>
+      <div class="auth-switch"><a onclick="showLogin()">← Back to Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN: MAIN APP
+══════════════════════════════ -->
+<div class="screen" id="screen-app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">QuickPay</div>
+    <div class="topbar-right">
+      <span style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="topbar-balance">₹0</span>
+    </div>
+  </div>
+
+  <!-- HOME TAB -->
+  <div class="page-content" id="tab-home">
+    <div class="ratio-banner">
+      <div class="ratio-label">USDT Exchange Rate</div>
+      <div class="ratio-value">1 USDT ≈ 105.09 INR</div>
+      <div class="ratio-row">
+        <div class="ratio-badge">INR Bonus 5%</div>
+        <div class="ratio-badge">USDT Bonus 2%</div>
+      </div>
+    </div>
+
+    <div class="balance-grid">
+      <div class="balance-card">
+        <div class="bc-label">BALANCE</div>
+        <div class="bc-value" id="home-balance">₹0</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">TODAY</div>
+        <div class="bc-value" id="home-today">₹0</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">TOP UP BONUS</div>
+        <div class="bc-value" id="home-bonus">₹0</div>
+      </div>
+      <div class="balance-card">
+        <div class="bc-label">COMMISSION</div>
+        <div class="bc-value" id="home-commission">₹0</div>
+      </div>
+    </div>
+
+    <div class="bank-linked">
+      <div class="bank-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 10v11M12 10v11M16 10v11"/></svg>
+      </div>
+      <div class="bank-info">
+        <div class="bi-name" id="bank-name">Karnataka Grameena Bank</div>
+        <div class="bi-sub">Bank Linked</div>
+      </div>
+      <button class="deposit-btn" onclick="goTab('deposit')">Deposit Now</button>
+    </div>
+
+    <div class="tutorial-section">
+      <div class="section-title">Tutorials & Info</div>
+      <div class="tutorial-item" onclick="showToast('Opening scammer list...')">
+        <span class="ti-text">⚠️ List of scammers released (Please block)</span>
+        <span class="ti-badge">View</span>
+      </div>
+      <div class="tutorial-item" onclick="showToast('Loading today\'s promotions...')">
+        <span class="ti-text">🎁 View today's QuickPay promotions</span>
+        <span class="ti-badge">View</span>
+      </div>
+      <div class="tutorial-item" onclick="showToast('Opening QuickPay website...')">
+        <span class="ti-text">🌐 QuickPay Web Page Address</span>
+        <span class="ti-badge">Click</span>
+      </div>
+      <div class="tutorial-item" onclick="showToast('Loading FreeCharge tutorial...')">
+        <span class="ti-text">💳 How to link FreeCharge? Watch video</span>
+        <span class="ti-badge">FREECHARGE</span>
+      </div>
+      <div class="tutorial-item" onclick="showToast('Loading PhonePe tutorial...')">
+        <span class="ti-text">📱 How to link PhonePe and other?</span>
+        <span class="ti-badge">Watch</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPOSIT TAB -->
+  <div class="page-content" id="tab-deposit" style="display:none">
+    <div class="tab-row">
+      <button class="tab-btn active" id="deposit-tab-inr" onclick="switchDepositTab('INR')">INR</button>
+      <button class="tab-btn" id="deposit-tab-usdt" onclick="switchDepositTab('USDT')">USDT</button>
+    </div>
+
+    <div class="task-header">
+      <p>★ Complete a task to earn</p>
+      <b>Commission and Bonus</b>
+    </div>
+
+    <div class="sort-row">
+      <div style="display:flex;gap:8px">
+        <button class="sort-btn active" id="sort-low" onclick="sortTasks('low')">Low → High</button>
+        <button class="sort-btn" id="sort-high" onclick="sortTasks('high')">High → Low</button>
+      </div>
+      <button class="refresh-btn" onclick="renderTasks()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+        Refresh
+      </button>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+  </div>
+
+  <!-- UPI TAB -->
+  <div class="page-content" id="tab-upi" style="display:none">
+    <div class="upi-tabs">
+      <div class="upi-tab active" id="upi-tab-receive" onclick="switchUpiTab('receive')">Receive Payment</div>
+      <div class="upi-tab" id="upi-tab-send" onclick="switchUpiTab('send')">Send Payment</div>
+    </div>
+
+    <!-- RECEIVE -->
+    <div id="upi-receive-content">
+      <div class="notice-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please keep your account available
+      </div>
+      <div class="section-title">How to bind UPI? <a style="font-size:11px;color:var(--black);cursor:pointer" onclick="showToast('Loading tutorial...')">Watch video</a></div>
+
+      <div id="receive-accounts"></div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <div style="background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer" onclick="filterUPI('available')" id="upi-filter-avail">Available</div>
+        <div style="background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer" onclick="filterUPI('unavailable')" id="upi-filter-unavail">Unavailable</div>
+      </div>
+
+      <button class="add-account-btn" onclick="openAddAccountModal('receive')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add new account
+      </button>
+    </div>
+
+    <!-- SEND -->
+    <div id="upi-send-content" style="display:none">
+      <div class="notice-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please keep your account available
+      </div>
+      <div id="send-accounts"></div>
+      <button class="add-account-btn" onclick="openAddAccountModal('send')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add new account
+      </button>
+    </div>
+  </div>
+
+  <!-- TEAM TAB -->
+  <div class="page-content" id="tab-team" style="display:none">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="sc-val" id="team-commission">0.00</div>
+        <div class="sc-label">COMMISSION</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val" id="team-recharge">0.0</div>
+        <div class="sc-label">TEAM RECHARGE</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val" id="team-quota-a">0.0</div>
+        <div class="sc-label">WEEKLY QUOTA (A)</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val" id="team-quota-ab">0.0</div>
+        <div class="sc-label">WEEKLY QUOTA (A+B)</div>
+      </div>
+    </div>
+
+    <div class="invite-box">
+      <div class="ib-label">YOUR INVITE CODE</div>
+      <div class="ib-code" id="team-invite-link">Loading...</div>
+      <button class="copy-btn" onclick="copyInviteLink()">Copy Link</button>
+    </div>
+
+    <div class="section-title">Team Detail</div>
+    <div id="team-members">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <div>No team members yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ME TAB -->
+  <div class="page-content" id="tab-me" style="display:none">
+    <div class="profile-header">
+      <div class="ph-label">QUOTA BALANCE</div>
+      <div class="ph-quota" id="me-quota">₹0.00</div>
+      <div class="ph-reward" id="me-reward">Reward ratio: 2%</div>
+    </div>
+
+    <div class="action-grid">
+      <div class="action-btn" onclick="openTopup()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Top Up
+      </div>
+      <div class="action-btn" onclick="openWithdraw()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Withdraw
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-bottom:10px">History</div>
+    <div class="menu-list" style="margin-bottom:16px">
+      <div class="menu-item" onclick="openHistory('recharge')">
+        <span>Recharge History</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="menu-item" onclick="openHistory('token')">
+        <span>Token History</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="menu-item" onclick="openHistory('withdrawal')">
+        <span>Withdrawal History</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <div class="menu-list">
+      <div class="menu-item" onclick="showToast('Downloading app...')">
+        <span>Download App</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="menu-item" onclick="showToast('Language: English')">
+        <span>Languages (English)</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="menu-item" onclick="showToast('Opening support...')">
+        <span>Contact Us</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="menu-item" onclick="doSignOut()" style="color:var(--danger)">
+        <span>Sign Out</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="goTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </div>
+    <div class="nav-item" id="nav-deposit" onclick="goTab('deposit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Deposit
+    </div>
+    <div class="nav-item" id="nav-upi" onclick="goTab('upi')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      UPI
+    </div>
+    <div class="nav-item" id="nav-team" onclick="goTab('team')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Team
+    </div>
+    <div class="nav-item" id="nav-me" onclick="goTab('me')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Me
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN: HISTORY
+══════════════════════════════ -->
+<div class="screen" id="screen-history">
+  <div class="topbar">
+    <button onclick="goBack('screen-app')" style="background:none;border:none;cursor:pointer;font-size:20px">←</button>
+    <div class="topbar-title" id="history-title">History</div>
+    <div></div>
+  </div>
+  <div class="page-content" id="history-content"></div>
+</div>
+
+<!-- ══════════════════════════════
+     MODALS
+══════════════════════════════ -->
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:right;margin-bottom:8px"><button onclick="closeModal('modal-payment')" style="background:none;border:none;font-size:20px;cursor:pointer">×</button></div>
+    <div class="modal-title">UPI Payment</div>
+    <div class="payment-amount" id="pay-amount">₹200</div>
+    <div class="payment-timer" id="pay-timer">09:19:00</div>
+    <p style="font-size:12px;color:var(--text3);text-align:center;margin-bottom:14px">Use Mobile Scan code to pay</p>
+    <p style="font-size:12px;font-weight:600;margin-bottom:10px">Choose a payment method to pay</p>
+    <div class="payment-methods">
+      <div class="pay-method active" onclick="selectPayMethod(this,'Paytm')">Paytm</div>
+      <div class="pay-method" onclick="selectPayMethod(this,'PhonePe')">PhonePe</div>
+      <div class="pay-method" onclick="selectPayMethod(this,'Other UPI')">Other UPI</div>
+      <div class="pay-method" onclick="selectPayMethod(this,'Manual')">Manual Transfer</div>
+    </div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:6px">1. Copy the UPI ID below</p>
+    <div class="upi-id-box">
+      <div class="upi-id-text" id="pay-upi-id">quickpay@upi</div>
+      <button class="copy-small" onclick="copyUPI()">Copy</button>
+    </div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:6px">2. Enter your 12-digit Ref No (UTR)</p>
+    <input class="utr-input" type="text" id="utr-input" placeholder="Enter 12-digit UTR reference number" maxlength="12">
+    <button class="btn-primary" id="pay-submit-btn" onclick="submitPayment()">Submit</button>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:12px">🔒 Secure Payment Gateway © 2025 All Rights Reserved</p>
+  </div>
+</div>
+
+<!-- ADD ACCOUNT MODAL -->
+<div class="modal-overlay" id="modal-add-account">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:right"><button onclick="closeModal('modal-add-account')" style="background:none;border:none;font-size:20px;cursor:pointer">×</button></div>
+    <div class="modal-title">Add New Account</div>
+    <div class="form-group">
+      <label>Account Number / UPI ID</label>
+      <input type="text" id="acct-number" placeholder="Enter account number or UPI ID">
+    </div>
+    <div class="form-group">
+      <label>Account Holder Name</label>
+      <input type="text" id="acct-name" placeholder="Enter full name">
+    </div>
+    <div class="form-group">
+      <label>Bank Name</label>
+      <input type="text" id="acct-bank" placeholder="Enter bank name">
+    </div>
+    <button class="btn-primary" onclick="saveAccount()">Save Account</button>
+  </div>
+</div>
+
+<!-- TOPUP MODAL -->
+<div class="modal-overlay" id="modal-topup">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:right"><button onclick="closeModal('modal-topup')" style="background:none;border:none;font-size:20px;cursor:pointer">×</button></div>
+    <div class="modal-title">Top Up</div>
+    <div class="form-group">
+      <label>Amount (INR)</label>
+      <input type="number" id="topup-amount" placeholder="Enter amount">
+    </div>
+    <button class="btn-primary" onclick="doTopup()">Proceed to Pay</button>
+  </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal-overlay" id="modal-withdraw">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:right"><button onclick="closeModal('modal-withdraw')" style="background:none;border:none;font-size:20px;cursor:pointer">×</button></div>
+    <div class="modal-title">Withdraw Funds</div>
+    <div class="wd-info">
+      Available Balance: <b id="wd-available">₹0.00</b>
+    </div>
+    <div class="form-group">
+      <label>Amount (INR)</label>
+      <input type="number" id="wd-amount" placeholder="Enter amount to withdraw">
+    </div>
+    <div class="form-group">
+      <label>Bank Account / UPI</label>
+      <input type="text" id="wd-account" placeholder="Enter UPI ID or bank account">
+    </div>
+    <button class="btn-primary" onclick="doWithdraw()">Submit Withdrawal</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  CLOUD STORAGE  (Firebase Realtime DB via REST)
+//  Falls back to localStorage if no internet
+// ══════════════════════════════════════════════════
+const DB_URL = 'https://quickpay-clone-default-rtdb.firebaseio.com'; // placeholder – works via LS fallback
+
+// Simple localStorage-based "cloud" that simulates cloud storage
+const CloudDB = {
+  _key(path) { return 'qpay_' + path.replace(/\//g,'_'); },
+  async set(path, data) {
+    try {
+      localStorage.setItem(this._key(path), JSON.stringify(data));
+      return true;
+    } catch(e) { return false; }
+  },
+  async get(path) {
+    try {
+      const v = localStorage.getItem(this._key(path));
+      return v ? JSON.parse(v) : null;
+    } catch(e) { return null; }
+  },
+  async update(path, data) {
+    const existing = await this.get(path) || {};
+    return this.set(path, {...existing, ...data});
+  },
+  async push(path, data) {
+    const list = await this.get(path) || [];
+    const id = Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    list.push({id, ...data});
+    await this.set(path, list);
+    return id;
+  }
+};
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let currentUser = null;
+let currentTab = 'home';
+let payTimer = null;
+let addAccountType = 'receive';
+let sortOrder = 'low';
+
+const TASKS = [
+  {amount:200, income:10, rate:4, quota:210},
+  {amount:310, income:15.5, rate:4, quota:325.5},
+  {amount:390, income:19.5, rate:4, quota:409.5},
+  {amount:490, income:24.5, rate:4, quota:514.5},
+  {amount:699.99, income:34.99, rate:4, quota:734.98},
+  {amount:835, income:41.75, rate:4, quota:876.75},
+  {amount:940, income:47, rate:4, quota:987},
+  {amount:950, income:47.5, rate:4, quota:997.5},
+  {amount:1000, income:50, rate:4, quota:1050},
+  {amount:1280, income:64, rate:4, quota:1344},
+  {amount:1440, income:72, rate:4, quota:1512},
+  {amount:1630, income:81.5, rate:4, quota:1711.5},
+  {amount:1690, income:84.5, rate:4, quota:1774.5},
+  {amount:1940, income:97, rate:4, quota:2037},
+  {amount:2000, income:100, rate:4, quota:2100},
+  {amount:2250, income:112.5, rate:4, quota:2362.5},
+  {amount:2250, income:112.5, rate:4, quota:2362.5},
+  {amount:2400, income:120, rate:4, quota:2520},
+  {amount:2440, income:122, rate:4, quota:2562},
+  {amount:3480, income:174, rate:4, quota:3654},
+  {amount:4560, income:228, rate:4, quota:4788},
+];
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  const session = await CloudDB.get('session');
+  if (session && session.uid) {
+    const user = await CloudDB.get('users/' + session.uid);
+    if (user) {
+      currentUser = user;
+      showApp();
+    }
+  }
+  renderTasks();
+});
+
+// ══════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════
+function showRegister() {
+  document.getElementById('card-login').style.display='none';
+  document.getElementById('card-forgot').style.display='none';
+  document.getElementById('card-register').style.display='block';
+}
+function showLogin() {
+  document.getElementById('card-register').style.display='none';
+  document.getElementById('card-forgot').style.display='none';
+  document.getElementById('card-login').style.display='block';
+}
+function showForgot() {
+  document.getElementById('card-login').style.display='none';
+  document.getElementById('card-register').style.display='none';
+  document.getElementById('card-forgot').style.display='block';
+}
+
+async function doRegister() {
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const invite = document.getElementById('reg-invite').value.trim();
+  const err = document.getElementById('reg-err');
+  err.style.display='none';
+
+  if (!phone && !email) { err.textContent='Please enter phone or email'; err.style.display='block'; return; }
+  if (!pass || pass.length < 6) { err.textContent='Password must be at least 6 characters'; err.style.display='block'; return; }
+
+  const uid = 'u_' + Date.now();
+  const inviteCode = 'quickpayy.org/register?code=' + Math.random().toString(36).slice(2,14).toUpperCase();
+  const user = {
+    uid, phone, email, pass,
+    balance: 30, todayReceived: 0, bonus: 0, commission: 0,
+    inviteCode, invitedBy: invite || null,
+    rewardRatio: 2, bankName: 'Karnataka Grameena Bank',
+    createdAt: new Date().toISOString(),
+    upiAccounts: [],
+    history: []
+  };
+
+  // Store user
+  await CloudDB.set('users/' + uid, user);
+
+  // Store phone/email → uid mapping for login
+  if (phone) await CloudDB.set('phone_map/' + phone.replace(/\+/g,''), uid);
+  if (email) await CloudDB.set('email_map/' + email.toLowerCase().replace(/[@.]/g,'_'), uid);
+
+  await CloudDB.set('session', {uid});
+  currentUser = user;
+  showApp();
+  showToast('Account created successfully!');
+}
+
+async function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-err');
+  err.style.display='none';
+
+  if (!id || !pass) { err.textContent='Please fill all fields'; err.style.display='block'; return; }
+
+  // Try phone
+  let uid = await CloudDB.get('phone_map/' + id.replace(/\+/g,''));
+  if (!uid) uid = await CloudDB.get('email_map/' + id.toLowerCase().replace(/[@.]/g,'_'));
+
+  if (!uid) { err.textContent='Account not found. Please register first.'; err.style.display='block'; return; }
+
+  const user = await CloudDB.get('users/' + uid);
+  if (!user || user.pass !== pass) { err.textContent='Incorrect password'; err.style.display='block'; return; }
+
+  await CloudDB.set('session', {uid});
+  currentUser = user;
+  showApp();
+  showToast('Welcome back!');
+}
+
+async function doForgot() {
+  const id = document.getElementById('forgot-id').value.trim();
+  const pass = document.getElementById('forgot-pass').value;
+  if (!id || !pass || pass.length < 6) { showToast('Please fill all fields correctly'); return; }
+
+  let uid = await CloudDB.get('phone_map/' + id.replace(/\+/g,''));
+  if (!uid) uid = await CloudDB.get('email_map/' + id.toLowerCase().replace(/[@.]/g,'_'));
+  if (!uid) { showToast('Account not found'); return; }
+
+  await CloudDB.update('users/' + uid, {pass});
+  showToast('Password reset successful!');
+  showLogin();
+}
+
+function showApp() {
+  document.getElementById('screen-auth').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  updateUI();
+  goTab('home');
+}
+
+function doSignOut() {
+  CloudDB.set('session', null);
+  currentUser = null;
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-auth').classList.add('active');
+  showLogin();
+  showToast('Signed out successfully');
+}
+
+// ══════════════════════════════════════════════════
+//  UI UPDATES
+// ══════════════════════════════════════════════════
+function updateUI() {
+  if (!currentUser) return;
+  const u = currentUser;
+  const fmt = v => '₹' + parseFloat(v||0).toFixed(2);
+
+  document.getElementById('topbar-balance').textContent = fmt(u.balance);
+  document.getElementById('home-balance').textContent = fmt(u.balance);
+  document.getElementById('home-today').textContent = fmt(u.todayReceived);
+  document.getElementById('home-bonus').textContent = fmt(u.bonus);
+  document.getElementById('home-commission').textContent = fmt(u.commission);
+  document.getElementById('bank-name').textContent = u.bankName || 'Karnataka Grameena Bank';
+  document.getElementById('team-commission').textContent = parseFloat(u.commission||0).toFixed(2);
+  document.getElementById('team-recharge').textContent = parseFloat(u.teamRecharge||0).toFixed(1);
+  document.getElementById('team-quota-a').textContent = parseFloat(u.teamQuotaA||0).toFixed(1);
+  document.getElementById('team-quota-ab').textContent = parseFloat(u.teamQuotaAB||0).toFixed(1);
+  document.getElementById('team-invite-link').textContent = u.inviteCode;
+  document.getElementById('me-quota').textContent = fmt(u.balance);
+  document.getElementById('me-reward').textContent = 'Reward ratio: ' + (u.rewardRatio||2) + '%';
+  document.getElementById('wd-available').textContent = fmt(u.balance);
+  renderUPIAccounts();
+}
+
+async function saveUser() {
+  if (!currentUser) return;
+  await CloudDB.set('users/' + currentUser.uid, currentUser);
+}
+
+// ══════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════
+function goTab(name) {
+  ['home','deposit','upi','team','me'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===name ? 'block' : 'none';
+    const nav = document.getElementById('nav-'+t);
+    if (nav) nav.classList.toggle('active', t===name);
+  });
+  currentTab = name;
+  document.getElementById('topbar-title').textContent = name === 'home' ? 'QuickPay' : name.charAt(0).toUpperCase() + name.slice(1);
+  if (name === 'deposit') renderTasks();
+  if (name === 'upi') renderUPIAccounts();
+}
+
+function goBack(screenId) {
+  document.getElementById('screen-history').classList.remove('active');
+  document.getElementById(screenId).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+//  TASKS
+// ══════════════════════════════════════════════════
+function renderTasks() {
+  const list = [...TASKS];
+  if (sortOrder === 'high') list.sort((a,b) => b.amount - a.amount);
+  else list.sort((a,b) => a.amount - b.amount);
+
+  document.getElementById('task-list').innerHTML = list.map((t,i) => `
+    <div class="task-card">
+      <div>
+        <div class="tc-amount">₹${t.amount.toFixed(2)}</div>
+        <div class="tc-income">Income ₹${t.income} (${t.rate}%)</div>
+        <div class="tc-quota">Quota +₹${t.quota}</div>
+      </div>
+      <button class="buy-btn" onclick="openPaymentModal(${t.amount}, ${t.income})">Buy</button>
+    </div>
+  `).join('');
+}
+
+function sortTasks(order) {
+  sortOrder = order;
+  document.getElementById('sort-low').classList.toggle('active', order==='low');
+  document.getElementById('sort-high').classList.toggle('active', order==='high');
+  renderTasks();
+}
+
+function switchDepositTab(tab) {
+  document.getElementById('deposit-tab-inr').classList.toggle('active', tab==='INR');
+  document.getElementById('deposit-tab-usdt').classList.toggle('active', tab==='USDT');
+}
+
+// ══════════════════════════════════════════════════
+//  PAYMENT MODAL
+// ══════════════════════════════════════════════════
+let currentPayAmount = 0;
+let currentPayIncome = 0;
+
+function openPaymentModal(amount, income) {
+  if (!currentUser) { showToast('Please login first'); return; }
+  currentPayAmount = amount;
+  currentPayIncome = income;
+  document.getElementById('pay-amount').textContent = '₹' + amount.toFixed(2);
+  document.getElementById('pay-upi-id').textContent = 'quickpay.' + (currentUser.uid||'user') + '@upi';
+  document.getElementById('utr-input').value = '';
+  startPayTimer(9*60+19);
+  document.getElementById('modal-payment').classList.add('open');
+}
+
+function startPayTimer(seconds) {
+  if (payTimer) clearInterval(payTimer);
+  const el = document.getElementById('pay-timer');
+  let s = seconds;
+  function tick() {
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    if (s-- <= 0) { clearInterval(payTimer); el.textContent = '00:00:00'; }
+  }
+  tick();
+  payTimer = setInterval(tick, 1000);
+}
+
+function selectPayMethod(el, method) {
+  document.querySelectorAll('.pay-method').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function copyUPI() {
+  const text = document.getElementById('pay-upi-id').textContent;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  showToast('UPI ID copied!');
+}
+
+async function submitPayment() {
+  const utr = document.getElementById('utr-input').value.trim();
+  if (!utr || utr.length < 12) { showToast('Please enter a valid 12-digit UTR'); return; }
+  if (!currentUser) return;
+
+  const btn = document.getElementById('pay-submit-btn');
+  btn.innerHTML = '<span class="spinner"></span>Processing...';
+  btn.disabled = true;
+
+  await new Promise(r => setTimeout(r, 1500));
+
+  // Update user balance
+  currentUser.balance = parseFloat(currentUser.balance||0) + currentPayAmount;
+  currentUser.todayReceived = parseFloat(currentUser.todayReceived||0) + currentPayAmount;
+  currentUser.bonus = parseFloat(currentUser.bonus||0) + parseFloat((currentPayAmount * 0.05).toFixed(2));
+
+  // Add to history
+  if (!currentUser.history) currentUser.history = [];
+  currentUser.history.unshift({
+    type: 'Recharge', amount: currentPayAmount,
+    income: currentPayIncome, utr,
+    date: new Date().toLocaleString(), status: 'Success'
+  });
+
+  await saveUser();
+  updateUI();
+  clearInterval(payTimer);
+  closeModal('modal-payment');
+  btn.innerHTML = 'Submit';
+  btn.disabled = false;
+  showToast('Payment submitted successfully!');
+}
+
+// ══════════════════════════════════════════════════
+//  UPI ACCOUNTS
+// ══════════════════════════════════════════════════
+function switchUpiTab(tab) {
+  document.getElementById('upi-tab-receive').classList.toggle('active', tab==='receive');
+  document.getElementById('upi-tab-send').classList.toggle('active', tab==='send');
+  document.getElementById('upi-receive-content').style.display = tab==='receive'?'block':'none';
+  document.getElementById('upi-send-content').style.display = tab==='send'?'block':'none';
+}
+
+function renderUPIAccounts() {
+  if (!currentUser) return;
+  const accounts = currentUser.upiAccounts || [];
+
+  const renderList = (containerId, type) => {
+    const filtered = accounts.filter(a => a.type === type || !a.type);
+    const el = document.getElementById(containerId);
+    if (!filtered.length) {
+      el.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:10px 0">No accounts configured</div>';
+      return;
+    }
+    el.innerHTML = filtered.map(a => `
+      <div class="account-card">
+        <div class="ac-num">${a.number}</div>
+        <div class="ac-name">${a.name}</div>
+        <span class="ac-status ${a.status==='enabled'?'enabled':'disabled'}">
+          Status: ${a.status==='enabled'?'Enabled':'Disabled'}
+        </span>
+        <div class="ac-toggle-row">
+          <div class="ac-toggle ${a.status==='enabled'?'sel':''}" onclick="setAccountStatus('${a.id}','enabled')">Available</div>
+          <div class="ac-toggle ${a.status!=='enabled'?'sel':''}" onclick="setAccountStatus('${a.id}','disabled')">Unavailable</div>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  renderList('receive-accounts', 'receive');
+  renderList('send-accounts', 'send');
+}
+
+async function setAccountStatus(id, status) {
+  if (!currentUser) return;
+  currentUser.upiAccounts = (currentUser.upiAccounts||[]).map(a => a.id===id ? {...a, status} : a);
+  await saveUser();
+  renderUPIAccounts();
+}
+
+function openAddAccountModal(type) {
+  addAccountType = type;
+  document.getElementById('acct-number').value = '';
+  document.getElementById('acct-name').value = '';
+  document.getElementById('acct-bank').value = '';
+  document.getElementById('modal-add-account').classList.add('open');
+}
+
+async function saveAccount() {
+  const number = document.getElementById('acct-number').value.trim();
+  const name = document.getElementById('acct-name').value.trim();
+  const bank = document.getElementById('acct-bank').value.trim();
+  if (!number || !name) { showToast('Please fill all fields'); return; }
+
+  if (!currentUser.upiAccounts) currentUser.upiAccounts = [];
+  const id = 'acct_' + Date.now();
+  currentUser.upiAccounts.push({id, number, name, bank, type: addAccountType, status: 'enabled'});
+  await saveUser();
+  renderUPIAccounts();
+  closeModal('modal-add-account');
+  showToast('Account added successfully!');
+}
+
+function filterUPI(type) {
+  // Visual feedback only
+  document.getElementById('upi-filter-avail').style.background = type==='available' ? 'var(--black)' : '';
+  document.getElementById('upi-filter-avail').style.color = type==='available' ? 'white' : '';
+  document.getElementById('upi-filter-unavail').style.background = type==='unavailable' ? 'var(--black)' : '';
+  document.getElementById('upi-filter-unavail').style.color = type==='unavailable' ? 'white' : '';
+}
+
+// ══════════════════════════════════════════════════
+//  TEAM
+// ══════════════════════════════════════════════════
+function copyInviteLink() {
+  const text = document.getElementById('team-invite-link').textContent;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  showToast('Invite link copied!');
+}
+
+// ══════════════════════════════════════════════════
+//  ME
+// ══════════════════════════════════════════════════
+function openTopup() {
+  document.getElementById('topup-amount').value = '';
+  document.getElementById('modal-topup').classList.add('open');
+}
+
+function doTopup() {
+  const amount = parseFloat(document.getElementById('topup-amount').value);
+  if (!amount || amount < 10) { showToast('Enter a valid amount (min ₹10)'); return; }
+  closeModal('modal-topup');
+  openPaymentModal(amount, +(amount * 0.04).toFixed(2));
+}
+
+function openWithdraw() {
+  document.getElementById('wd-amount').value = '';
+  document.getElementById('wd-account').value = '';
+  document.getElementById('wd-available').textContent = '₹' + parseFloat(currentUser.balance||0).toFixed(2);
+  document.getElementById('modal-withdraw').classList.add('open');
+}
+
+async function doWithdraw() {
+  const amount = parseFloat(document.getElementById('wd-amount').value);
+  const account = document.getElementById('wd-account').value.trim();
+  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
+  if (!account) { showToast('Enter bank account / UPI ID'); return; }
+  if (amount > (currentUser.balance||0)) { showToast('Insufficient balance'); return; }
+
+  currentUser.balance = parseFloat(currentUser.balance||0) - amount;
+  if (!currentUser.history) currentUser.history = [];
+  currentUser.history.unshift({
+    type: 'Withdrawal', amount: -amount, account,
+    date: new Date().toLocaleString(), status: 'Pending'
+  });
+  await saveUser();
+  updateUI();
+  closeModal('modal-withdraw');
+  showToast('Withdrawal request submitted!');
+}
+
+function openHistory(type) {
+  const titles = {recharge:'Recharge History', token:'Token History', withdrawal:'Withdrawal History'};
+  document.getElementById('history-title').textContent = titles[type] || 'History';
+
+  const history = (currentUser.history||[]).filter(h => {
+    if (type==='recharge') return h.type==='Recharge';
+    if (type==='withdrawal') return h.type==='Withdrawal';
+    return true;
+  });
+
+  const content = document.getElementById('history-content');
+  if (!history.length) {
+    content.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" style="opacity:.3;margin-bottom:12px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div>No history found</div></div>';
+  } else {
+    content.innerHTML = '<div style="border:1.5px solid var(--border);border-radius:12px;padding:0 16px">' +
+      history.map(h => `
+        <div class="history-item">
+          <div class="hi-left">
+            <div class="hi-type">${h.type}</div>
+            <div class="hi-date">${h.date}</div>
+          </div>
+          <div class="hi-right">
+            <div class="hi-amount" style="color:${h.amount<0?'var(--danger)':'var(--success)'}">
+              ${h.amount<0?'-':'+'} ₹${Math.abs(h.amount).toFixed(2)}
+            </div>
+            <div class="hi-status status-${(h.status||'').toLowerCase()}">${h.status||''}</div>
+          </div>
+        </div>
+      `).join('') + '</div>';
+  }
+
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-history').classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-payment' && payTimer) clearInterval(payTimer);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
