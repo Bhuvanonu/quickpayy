@@ -1,912 +1,2013 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>FastPay</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg:#ffffff; --bg2:#f5f5f5; --bg3:#eeeeee;
-    --border:#e0e0e0; --text:#111111; --text2:#555555; --text3:#888888;
-    --black:#111111; --white:#ffffff;
-    --success:#1a7a4a; --danger:#c0392b; --warning:#b8860b;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-  .screen{display:none;min-height:100vh;flex-direction:column}
-  .screen.active{display:flex}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FastPay</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f5;
+      --bg3: #eeeeee;
+      --border: #e0e0e0;
+      --text: #111111;
+      --text2: #555555;
+      --text3: #888888;
+      --black: #111111;
+      --white: #ffffff;
+      --success: #1a7a4a;
+      --danger: #c0392b;
+      --warning: #b8860b;
+    }
 
-  /* AUTH */
-  .auth-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}
-  .auth-logo{font-size:34px;font-weight:700;letter-spacing:-1.5px;margin-bottom:6px}
-  .auth-logo span{color:var(--text3)}
-  .auth-sub{font-size:11px;color:var(--text3);margin-bottom:40px;letter-spacing:2px;text-transform:uppercase}
-  .auth-card{width:100%;max-width:380px;border:1.5px solid var(--border);border-radius:16px;padding:32px 28px;background:var(--bg)}
-  .auth-title{font-size:20px;font-weight:700;margin-bottom:24px}
-  .form-group{margin-bottom:16px}
-  .form-group label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px}
-  .form-group input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);outline:none;transition:border-color .2s}
-  .form-group input:focus{border-color:var(--black);background:var(--white)}
-  .btn-primary{width:100%;background:var(--black);color:var(--white);border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:8px}
-  .btn-primary:active{transform:scale(.98);opacity:.85}
-  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
-  .auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--text3)}
-  .auth-switch a{color:var(--black);font-weight:700;cursor:pointer;text-decoration:none}
-  .error-msg{background:#fff0f0;border:1px solid #fcc;color:var(--danger);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
-  .success-msg{background:#f0fff4;border:1px solid #9ae6b4;color:var(--success);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
 
-  /* APP LAYOUT */
-  .topbar{background:var(--white);border-bottom:1.5px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-  .topbar-title{font-size:18px;font-weight:700;letter-spacing:-.5px}
-  .bottom-nav{background:var(--white);border-top:1.5px solid var(--border);display:flex;position:fixed;bottom:0;left:0;right:0;z-index:100}
-  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;cursor:pointer;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--text3);transition:color .2s;gap:3px;border:none;background:none;font-family:'DM Sans',sans-serif}
-  .nav-item.active{color:var(--black)}
-  .nav-item svg{width:22px;height:22px}
-  .page-content{flex:1;overflow-y:auto;padding:16px;padding-bottom:80px}
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden
+    }
 
-  /* HOME */
-  .ratio-banner{background:var(--black);color:var(--white);border-radius:14px;padding:18px;margin-bottom:16px}
-  .ratio-label{font-size:10px;opacity:.6;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
-  .ratio-value{font-size:24px;font-weight:700;font-family:'DM Mono',monospace}
-  .ratio-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-  .ratio-badge{background:rgba(255,255,255,.15);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600}
-  .balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .balance-card{background:var(--bg2);border-radius:12px;padding:14px;border:1.5px solid var(--border)}
-  .balance-card .bc-label{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase}
-  .balance-card .bc-value{font-size:18px;font-weight:700;font-family:'DM Mono',monospace}
-  .deposit-hero-btn{width:100%;background:var(--black);color:var(--white);border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:16px}
-  .tutorial-section{margin-bottom:16px}
-  .section-title{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
-  .tutorial-item{background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-  .tutorial-item .ti-text{font-size:13px;font-weight:500}
-  .tutorial-item .ti-badge{background:var(--black);color:var(--white);font-size:10px;font-weight:700;padding:4px 8px;border-radius:20px;white-space:nowrap}
+    .screen {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column
+    }
 
-  /* DEPOSIT */
-  .tab-row{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:18px}
-  .tab-btn{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--text3);border:none;background:transparent;font-family:'DM Sans',sans-serif}
-  .tab-btn.active{background:var(--black);color:var(--white)}
-  .task-header{background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;text-align:center}
-  .task-header p{font-size:13px;color:var(--text2)}
-  .task-header b{font-size:14px}
-  .sort-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .sort-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .2s}
-  .sort-btn.active{background:var(--black);color:var(--white);border-color:var(--black)}
-  .refresh-btn{background:none;border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);display:flex;align-items:center;gap:5px;transition:all .2s}
-  .refresh-btn:active{background:var(--black);color:var(--white)}
-  .task-list{display:flex;flex-direction:column;gap:10px}
-  .task-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;transition:border-color .2s}
-  .task-card:hover{border-color:var(--black)}
-  .tc-amount{font-size:17px;font-weight:700;font-family:'DM Mono',monospace}
-  .tc-income{font-size:12px;color:var(--success);font-weight:700;margin-top:3px}
-  .tc-quota{font-size:11px;color:var(--text3);margin-top:2px}
-  .buy-btn{background:var(--black);color:var(--white);border:none;border-radius:8px;padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:opacity .2s}
-  .buy-btn:active{opacity:.7}
+    .screen.active {
+      display: flex
+    }
 
-  /* UPI */
-  .upi-tabs{display:flex;border-bottom:1.5px solid var(--border);margin-bottom:18px}
-  .upi-tab{flex:1;padding:12px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;color:var(--text3);border-bottom:2.5px solid transparent;transition:all .2s}
-  .upi-tab.active{color:var(--black);border-bottom-color:var(--black)}
-  .account-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px}
-  .ac-num{font-size:14px;font-weight:700;font-family:'DM Mono',monospace;margin-bottom:4px}
-  .ac-name{font-size:13px;color:var(--text2);margin-bottom:8px}
-  .ac-bank{font-size:11px;color:var(--text3);margin-bottom:8px}
-  .ac-status{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
-  .ac-status.enabled{background:#e8f5e9;color:var(--success)}
-  .ac-status.disabled{background:#fce4e4;color:var(--danger)}
-  .ac-toggle-row{display:flex;gap:8px;margin-top:10px}
-  .ac-toggle{flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;text-align:center;background:var(--white);font-family:'DM Sans',sans-serif;transition:all .2s}
-  .ac-toggle.sel{background:var(--black);color:var(--white);border-color:var(--black)}
-  .add-account-btn{width:100%;border:1.5px dashed var(--border);background:none;border-radius:12px;padding:14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text3);font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;transition:all .2s}
-  .add-account-btn:hover{border-color:var(--black);color:var(--black)}
-  .notice-box{background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:8px}
-  .filter-row{display:flex;gap:8px;margin-bottom:14px}
-  .filter-chip{background:var(--bg2);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
-  .filter-chip.active{background:var(--black);color:var(--white);border-color:var(--black)}
+    /* AUTH */
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px
+    }
 
-  /* TEAM */
-  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .stat-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:14px}
-  .sc-val{font-size:22px;font-weight:700;font-family:'DM Mono',monospace}
-  .sc-label{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:3px;text-transform:uppercase}
-  .invite-box{background:var(--black);color:var(--white);border-radius:14px;padding:18px;margin-bottom:16px}
-  .ib-label{font-size:10px;opacity:.6;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
-  .ib-code{font-size:13px;font-family:'DM Mono',monospace;word-break:break-all;background:rgba(255,255,255,.12);padding:10px;border-radius:8px;margin-bottom:10px}
-  .copy-btn{background:var(--white);color:var(--black);border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
-  .empty-state{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px}
+    .auth-logo {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      margin-bottom: 6px
+    }
 
-  /* ME */
-  .profile-header{background:var(--black);color:var(--white);border-radius:14px;padding:20px;margin-bottom:16px}
-  .ph-quota{font-size:30px;font-weight:700;font-family:'DM Mono',monospace}
-  .ph-label{font-size:10px;opacity:.6;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
-  .ph-info{font-size:12px;opacity:.65;margin-top:6px}
-  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .action-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
-  .action-btn:active{background:var(--black);color:var(--white)}
-  .action-btn svg{width:22px;height:22px;margin-bottom:6px;display:block;margin-left:auto;margin-right:auto}
-  .menu-list{border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px}
-  .menu-item{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;font-weight:500;transition:background .1s}
-  .menu-item:last-child{border-bottom:none}
-  .menu-item:active{background:var(--bg2)}
+    .auth-logo span {
+      color: var(--text3)
+    }
 
-  /* MODAL */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:flex-end;justify-content:center}
-  .modal-overlay.open{display:flex}
-  .modal{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:500px;padding:24px;max-height:92vh;overflow-y:auto;animation:slideUp .28s ease}
-  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-  .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
-  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .modal-title{font-size:17px;font-weight:700}
-  .modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);line-height:1}
-  .payment-amount{font-size:30px;font-weight:700;font-family:'DM Mono',monospace;text-align:center;margin-bottom:4px}
-  .payment-timer{text-align:center;font-size:13px;color:var(--danger);font-weight:700;margin-bottom:18px;font-family:'DM Mono',monospace}
-  .pay-note{text-align:center;font-size:12px;color:var(--text3);margin-bottom:14px}
-  .payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .pay-method{border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;font-size:13px;font-weight:700;transition:all .2s;background:var(--bg2)}
-  .pay-method.active,.pay-method:active{border-color:var(--black);background:var(--black);color:var(--white)}
-  .upi-id-box{background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
-  .upi-id-text{font-size:14px;font-family:'DM Mono',monospace;font-weight:700;word-break:break-all}
-  .copy-small{background:var(--black);color:var(--white);border:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
-  .utr-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:15px;font-family:'DM Mono',monospace;background:var(--bg2);color:var(--text);outline:none;margin-bottom:14px;letter-spacing:2px}
-  .utr-input:focus{border-color:var(--black);background:var(--white)}
-  .secure-footer{text-align:center;font-size:11px;color:var(--text3);margin-top:12px}
+    .auth-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
 
-  /* QR */
-  .qr-wrap{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px}
-  .qr-img{width:180px;height:180px;border-radius:8px;margin:0 auto 10px;display:block;background:white;padding:8px}
-  .qr-upi{font-size:13px;font-family:'DM Mono',monospace;font-weight:700;color:var(--text2)}
-  .qr-amount{font-size:22px;font-weight:700;font-family:'DM Mono',monospace;margin-bottom:4px}
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      background: var(--bg)
+    }
 
-  /* TOAST */
-  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--white);padding:12px 22px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:82vw;text-align:center;white-space:pre-wrap}
-  .toast.show{opacity:1}
+    .auth-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px
+    }
 
-  /* HISTORY */
-  .history-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
-  .history-item:last-child{border-bottom:none}
-  .hi-type{font-size:14px;font-weight:600}
-  .hi-date{font-size:11px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
-  .hi-amount{font-size:14px;font-weight:700;font-family:'DM Mono',monospace;text-align:right}
-  .hi-status{font-size:11px;font-weight:700;margin-top:2px;text-align:right}
-  .status-success{color:var(--success)}
-  .status-pending{color:var(--warning)}
-  .status-failed{color:var(--danger)}
+    .form-group {
+      margin-bottom: 16px
+    }
 
-  /* SPINNER */
-  .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
-  @keyframes spin{to{transform:rotate(360deg)}}
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text2);
+      display: block;
+      margin-bottom: 6px
+    }
 
-  /* LOADING */
-  .loading-screen{position:fixed;inset:0;background:white;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-  .loading-logo{font-size:36px;font-weight:700;letter-spacing:-1.5px}
-  .loading-logo span{color:var(--text3)}
-  .loading-bar{width:160px;height:3px;background:var(--bg2);border-radius:2px;overflow:hidden}
-  .loading-fill{height:100%;background:var(--black);border-radius:2px;animation:loadFill 1.5s ease forwards}
-  @keyframes loadFill{from{width:0}to{width:100%}}
-</style>
-</head>
-<body>
+    .form-group input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg2);
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s
+    }
 
-<!-- LOADING -->
-<div class="loading-screen" id="loading-screen">
-  <div class="loading-logo">Fast<span>Pay</span></div>
-  <div class="loading-bar"><div class="loading-fill"></div></div>
-  <div style="font-size:12px;color:var(--text3)">Connecting to cloud...</div>
-</div>
+    .form-group input:focus {
+      border-color: var(--black);
+      background: var(--white)
+    }
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+    .btn-primary {
+      width: 100%;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity .2s, transform .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px
+    }
 
-<!-- ══════════════ AUTH SCREEN ══════════════ -->
-<div class="screen" id="screen-auth">
-  <div class="auth-wrap">
-    <div class="auth-logo">Fast<span>Pay</span></div>
-    <div class="auth-sub">Digital Payments Platform</div>
+    .btn-primary:active {
+      transform: scale(.98);
+      opacity: .85
+    }
 
-    <!-- LOGIN -->
-    <div class="auth-card" id="card-login">
-      <div class="auth-title">Log In</div>
-      <div class="error-msg" id="login-err"></div>
-      <div class="form-group">
-        <label>Phone / Email</label>
-        <input type="text" id="login-id" placeholder="Enter phone or email" autocomplete="username">
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password">
-      </div>
-      <button class="btn-primary" id="login-btn" onclick="doLogin()">LOG IN</button>
-      <div class="auth-switch" style="margin-top:14px">Don't have an account? <a onclick="showRegister()">Register Now</a></div>
-      <div class="auth-switch" style="margin-top:8px"><a onclick="showForgot()">Forgot Password?</a></div>
-    </div>
+    .btn-primary:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
 
-    <!-- REGISTER -->
-    <div class="auth-card" id="card-register" style="display:none">
-      <div class="auth-title">Register</div>
-      <div class="error-msg" id="reg-err"></div>
-      <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" id="reg-name" placeholder="Enter your full name">
-      </div>
-      <div class="form-group">
-        <label>Phone Number</label>
-        <input type="tel" id="reg-phone" placeholder="Enter phone number">
-      </div>
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="reg-email" placeholder="Enter email">
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="reg-pass" placeholder="Create password (min 6 chars)">
-      </div>
-      <div class="form-group">
-        <label>Invite Code (optional)</label>
-        <input type="text" id="reg-invite" placeholder="Invite code">
-      </div>
-      <button class="btn-primary" id="reg-btn" onclick="doRegister()">REGISTER</button>
-      <div class="auth-switch">Already have an account? <a onclick="showLogin()">Login Now</a></div>
-    </div>
+    .auth-switch {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text3)
+    }
 
-    <!-- FORGOT -->
-    <div class="auth-card" id="card-forgot" style="display:none">
-      <div class="auth-title">Reset Password</div>
-      <div class="error-msg" id="forgot-err"></div>
-      <div class="success-msg" id="forgot-success"></div>
-      <div class="form-group">
-        <label>Phone / Email</label>
-        <input type="text" id="forgot-id" placeholder="Enter registered phone or email">
-      </div>
-      <div class="form-group">
-        <label>New Password</label>
-        <input type="password" id="forgot-pass" placeholder="New password (min 6 chars)">
-      </div>
-      <button class="btn-primary" id="forgot-btn" onclick="doForgot()">RESET PASSWORD</button>
-      <div class="auth-switch" style="margin-top:14px"><a onclick="showLogin()">← Back to Login</a></div>
-    </div>
-  </div>
-</div>
+    .auth-switch a {
+      color: var(--black);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none
+    }
 
-<!-- ══════════════ APP SCREEN ══════════════ -->
-<div class="screen" id="screen-app">
-  <div class="topbar">
-    <div class="topbar-title" id="topbar-title">FastPay</div>
-    <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="topbar-balance">₹0.00</div>
-  </div>
+    .error-msg {
+      background: #fff0f0;
+      border: 1px solid #fcc;
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none
+    }
 
-  <!-- HOME -->
-  <div class="page-content" id="tab-home">
-    <div class="ratio-banner">
-      <div class="ratio-label">USDT Exchange Rate</div>
-      <div class="ratio-value">1 USDT ≈ 105.09 INR</div>
-      <div class="ratio-row">
-        <div class="ratio-badge">INR Bonus 9%</div>
-        <div class="ratio-badge">USDT Bonus 2%</div>
-      </div>
-    </div>
+    .success-msg {
+      background: #f0fff4;
+      border: 1px solid #9ae6b4;
+      color: var(--success);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none
+    }
 
-    <div class="balance-grid">
-      <div class="balance-card">
-        <div class="bc-label">Balance</div>
-        <div class="bc-value" id="home-balance">₹0.00</div>
-      </div>
-      <div class="balance-card">
-        <div class="bc-label">Today Received</div>
-        <div class="bc-value" id="home-today">₹0.00</div>
-      </div>
-      <div class="balance-card">
-        <div class="bc-label">Top Up Bonus</div>
-        <div class="bc-value" id="home-bonus">₹0.00</div>
-      </div>
-      <div class="balance-card">
-        <div class="bc-label">Commission</div>
-        <div class="bc-value" id="home-commission">₹0.00</div>
-      </div>
-    </div>
+    /* APP LAYOUT */
+    .topbar {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100
+    }
 
-    <button class="deposit-hero-btn" onclick="goTab('deposit')">💳 Deposit Now</button>
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -.5px
+    }
 
-    <div class="tutorial-section">
-      <div class="section-title">Tutorials & Info</div>
-      <div class="tutorial-item" onclick="showToast('Scammer list will be updated soon')">
-        <span class="ti-text">⚠️ List of scammers released (Please block)</span>
-        <span class="ti-badge">View</span>
-      </div>
-      <div class="tutorial-item" onclick="showToast('Loading today\'s promotions...')">
-        <span class="ti-text">🎁 View today's FastPay promotions</span>
-        <span class="ti-badge">View</span>
-      </div>
-      <div class="tutorial-item" onclick="window.open('https://quickpayy.vercel.app/','_blank')">
-        <span class="ti-text">🌐 FastPay Web Page Address</span>
-        <span class="ti-badge">Click</span>
-      </div>
-      <div class="tutorial-item" onclick="showToast('Loading FreeCharge tutorial...')">
-        <span class="ti-text">💳 How to link FreeCharge?</span>
-        <span class="ti-badge">FREECHARGE</span>
-      </div>
-      <div class="tutorial-item" onclick="showToast('Loading PhonePe tutorial...')">
-        <span class="ti-text">📱 How to link PhonePe and other?</span>
-        <span class="ti-badge">Watch</span>
-      </div>
-    </div>
-  </div>
+    .bottom-nav {
+      background: var(--white);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100
+    }
 
-  <!-- DEPOSIT -->
-  <div class="page-content" id="tab-deposit" style="display:none">
-    <div class="tab-row">
-      <button class="tab-btn active" id="dep-tab-inr" onclick="switchDepositTab('INR')">INR</button>
-      <button class="tab-btn" id="dep-tab-usdt" onclick="switchDepositTab('USDT')">USDT</button>
-    </div>
-    <div class="task-header">
-      <p>★ Complete a task to earn</p>
-      <b>Commission and Bonus (9%)</b>
-    </div>
-    <div class="sort-row">
-      <div style="display:flex;gap:8px">
-        <button class="sort-btn active" id="sort-low" onclick="sortTasks('low')">Low → High</button>
-        <button class="sort-btn" id="sort-high" onclick="sortTasks('high')">High → Low</button>
-      </div>
-      <button class="refresh-btn" id="refresh-btn" onclick="refreshTasks()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
-        Refresh
-      </button>
-    </div>
-    <div class="task-list" id="task-list"></div>
-  </div>
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      color: var(--text3);
+      transition: color .2s;
+      gap: 3px;
+      border: none;
+      background: none;
+      font-family: 'DM Sans', sans-serif
+    }
 
-  <!-- UPI -->
-  <div class="page-content" id="tab-upi" style="display:none">
-    <div class="upi-tabs">
-      <div class="upi-tab active" id="upi-tab-receive" onclick="switchUpiTab('receive')">Receive Payment</div>
-      <div class="upi-tab" id="upi-tab-send" onclick="switchUpiTab('send')">Send Payment</div>
-    </div>
-    <div id="upi-receive-content">
-      <div class="notice-box">ℹ️ Please keep your account available</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div class="section-title" style="margin:0">How to bind UPI?</div>
-        <span style="font-size:12px;color:var(--black);cursor:pointer;font-weight:700" onclick="showToast('Loading tutorial...')">Watch video</span>
-      </div>
-      <div class="filter-row">
-        <button class="filter-chip active" id="chip-all" onclick="filterChip('all')">All</button>
-        <button class="filter-chip" id="chip-available" onclick="filterChip('available')">Available</button>
-        <button class="filter-chip" id="chip-unavailable" onclick="filterChip('unavailable')">Unavailable</button>
-      </div>
-      <div id="receive-accounts"></div>
-      <button class="add-account-btn" onclick="openAddAcct('receive')">＋ Add new account</button>
-    </div>
-    <div id="upi-send-content" style="display:none">
-      <div class="notice-box">ℹ️ Please keep your account available</div>
-      <div id="send-accounts"></div>
-      <button class="add-account-btn" onclick="openAddAcct('send')">＋ Add new account</button>
-    </div>
-  </div>
+    .nav-item.active {
+      color: var(--black)
+    }
 
-  <!-- TEAM -->
-  <div class="page-content" id="tab-team" style="display:none">
-    <div class="stats-grid">
-      <div class="stat-card"><div class="sc-val" id="team-comm">0.00</div><div class="sc-label">Commission</div></div>
-      <div class="stat-card"><div class="sc-val" id="team-recharge">0.0</div><div class="sc-label">Team Recharge</div></div>
-      <div class="stat-card"><div class="sc-val" id="team-qa">0.0</div><div class="sc-label">Weekly Quota (A)</div></div>
-      <div class="stat-card"><div class="sc-val" id="team-qab">0.0</div><div class="sc-label">Weekly Quota (A+B)</div></div>
-    </div>
-    <div class="invite-box">
-      <div class="ib-label">Your Invite Link</div>
-      <div class="ib-code" id="team-invite">https://quickpayy.vercel.app/</div>
-      <button class="copy-btn" onclick="copyInvite()">Copy Link</button>
-    </div>
-    <div class="section-title">Team Detail</div>
-    <div class="empty-state" id="team-members-wrap">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;margin-bottom:12px"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <div>No team members yet</div>
-    </div>
-  </div>
+    .nav-item svg {
+      width: 22px;
+      height: 22px
+    }
 
-  <!-- ME -->
-  <div class="page-content" id="tab-me" style="display:none">
-    <div class="profile-header">
-      <div class="ph-label">Quota Balance</div>
-      <div class="ph-quota" id="me-quota">₹0.00</div>
-      <div class="ph-info" id="me-info">Reward ratio: 9% · Member</div>
-    </div>
-    <div class="action-grid">
-      <div class="action-btn" onclick="openTopup()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Top Up
-      </div>
-      <div class="action-btn" onclick="openWithdraw()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Withdraw
-      </div>
-    </div>
-    <div class="section-title" style="margin-bottom:10px">History</div>
-    <div class="menu-list" style="margin-bottom:16px">
-      <div class="menu-item" onclick="openHistory('recharge')"><span>Recharge History</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-      <div class="menu-item" onclick="openHistory('token')"><span>Token History</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-      <div class="menu-item" onclick="openHistory('withdrawal')"><span>Withdrawal History</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-    </div>
-    <div class="menu-list">
-      <div class="menu-item" onclick="showToast('Download coming soon')"><span>Download App</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-      <div class="menu-item" onclick="showToast('Language: English')"><span>Languages (English)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-      <div class="menu-item" onclick="openWhatsApp()"><span>Contact Us (WhatsApp)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-      <div class="menu-item" style="color:var(--danger)" onclick="doSignOut()"><span>Sign Out</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
-    </div>
-  </div>
+    .page-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 80px
+    }
 
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-item active" id="nav-home" onclick="goTab('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
-    </button>
-    <button class="nav-item" id="nav-deposit" onclick="goTab('deposit')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Deposit
-    </button>
-    <button class="nav-item" id="nav-upi" onclick="goTab('upi')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>UPI
-    </button>
-    <button class="nav-item" id="nav-team" onclick="goTab('team')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team
-    </button>
-    <button class="nav-item" id="nav-me" onclick="goTab('me')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me
-    </button>
-  </div>
-</div>
+    /* HOME */
+    .ratio-banner {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px
+    }
 
-<!-- ══════════════ HISTORY SCREEN ══════════════ -->
-<div class="screen" id="screen-history">
-  <div class="topbar">
-    <button onclick="goBackToApp()" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--text)">←</button>
-    <div class="topbar-title" id="history-title">History</div>
-    <div style="width:32px"></div>
-  </div>
-  <div class="page-content" id="history-content"></div>
-</div>
+    .ratio-label {
+      font-size: 10px;
+      opacity: .6;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px
+    }
 
-<!-- ══════════════ MODALS ══════════════ -->
+    .ratio-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace
+    }
 
-<!-- PAYMENT MODAL -->
-<div class="modal-overlay" id="modal-payment" onclick="handleOverlayClick(event,'modal-payment')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <div class="modal-title">UPI Payment</div>
-      <button class="modal-close" onclick="closeModal('modal-payment')">×</button>
-    </div>
-    <div class="payment-amount" id="pay-amount">₹200</div>
-    <div class="payment-timer" id="pay-timer">09:19:00</div>
-    <div class="pay-note">Use Mobile to complete payment</div>
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Choose a payment method:</div>
-    <div class="payment-methods">
-      <div class="pay-method active" id="pm-paytm" onclick="selectPayMethod('paytm')">🔵 Paytm</div>
-      <div class="pay-method" id="pm-phonepe" onclick="selectPayMethod('phonepe')">💜 PhonePe</div>
-      <div class="pay-method" id="pm-upi" onclick="selectPayMethod('upi')">📲 Other UPI</div>
-      <div class="pay-method" id="pm-manual" onclick="selectPayMethod('manual')">📷 QR Code</div>
-    </div>
+    .ratio-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap
+    }
 
-    <!-- Paytm/PhonePe/UPI section -->
-    <div id="pay-section-upi">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">1. Copy the UPI ID below</div>
-      <div class="upi-id-box">
-        <div class="upi-id-text">bhuvan808883@ybl</div>
-        <button class="copy-small" onclick="copyUPI()">Copy</button>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">2. Open payment app & pay to this UPI</div>
-      <div style="display:flex;gap:10px;margin-bottom:14px">
-        <button class="btn-primary" style="flex:1;padding:12px;font-size:13px" onclick="openPaytm()">Open Paytm</button>
-        <button class="btn-primary" style="flex:1;padding:12px;font-size:13px;background:#5f259f" onclick="openPhonePe()">Open PhonePe</button>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">3. Enter your 12-digit Ref No (UTR)</div>
-      <input class="utr-input" type="tel" id="utr-input" placeholder="123456789012" maxlength="12">
-    </div>
+    .ratio-badge {
+      background: rgba(255, 255, 255, .15);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600
+    }
 
-    <!-- QR Code section -->
-    <div id="pay-section-qr" style="display:none">
-      <div class="qr-wrap">
-        <div class="qr-amount" id="qr-amount">₹200</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Scan QR to pay</div>
-        <img class="qr-img" id="qr-img" src="" alt="QR Code" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=bhuvan808883@ybl'">
-        <div class="qr-upi">bhuvan808883@ybl</div>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">Enter your 12-digit Ref No (UTR)</div>
-      <input class="utr-input" type="tel" id="utr-input-qr" placeholder="123456789012" maxlength="12">
-    </div>
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
 
-    <button class="btn-primary" id="pay-submit-btn" onclick="submitPayment()">Submit Payment</button>
-    <div class="secure-footer">🔒 Secure Payment Gateway · FastPay © 2025</div>
-  </div>
-</div>
+    .balance-card {
+      background: var(--bg2);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--border)
+    }
 
-<!-- ADD ACCOUNT MODAL -->
-<div class="modal-overlay" id="modal-add-acct" onclick="handleOverlayClick(event,'modal-add-acct')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <div class="modal-title">Add New Account</div>
-      <button class="modal-close" onclick="closeModal('modal-add-acct')">×</button>
-    </div>
-    <div class="form-group"><label>Account Number / UPI ID</label><input type="text" id="acct-num" placeholder="Enter account number or UPI ID"></div>
-    <div class="form-group"><label>Account Holder Name</label><input type="text" id="acct-name" placeholder="Enter full name"></div>
-    <div class="form-group"><label>Bank Name</label><input type="text" id="acct-bank" placeholder="Enter bank name"></div>
-    <button class="btn-primary" id="add-acct-btn" onclick="saveAccount()">Save Account</button>
-  </div>
-</div>
+    .balance-card .bc-label {
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-bottom: 4px;
+      text-transform: uppercase
+    }
 
-<!-- TOP UP MODAL -->
-<div class="modal-overlay" id="modal-topup" onclick="handleOverlayClick(event,'modal-topup')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <div class="modal-title">Top Up Balance</div>
-      <button class="modal-close" onclick="closeModal('modal-topup')">×</button>
-    </div>
-    <div class="form-group"><label>Amount (INR)</label><input type="number" id="topup-amount" placeholder="Enter amount (min ₹200)"></div>
-    <div style="background:var(--bg2);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);margin-bottom:14px">
-      💡 You will earn <b>9% bonus</b> on the deposited amount
-    </div>
-    <button class="btn-primary" onclick="doTopup()">Proceed to Pay</button>
-  </div>
-</div>
+    .balance-card .bc-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace
+    }
 
-<!-- WITHDRAW MODAL -->
-<div class="modal-overlay" id="modal-withdraw" onclick="handleOverlayClick(event,'modal-withdraw')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header">
-      <div class="modal-title">Withdraw Funds</div>
-      <button class="modal-close" onclick="closeModal('modal-withdraw')">×</button>
-    </div>
-    <div style="background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
-      Available Balance: <span style="font-size:17px;font-weight:700;font-family:'DM Mono',monospace" id="wd-avail">₹0.00</span>
-    </div>
-    <div class="form-group"><label>Amount (INR)</label><input type="number" id="wd-amount" placeholder="Enter withdrawal amount"></div>
-    <div class="form-group"><label>Bank Account / UPI ID</label><input type="text" id="wd-acct" placeholder="Enter UPI ID or account number"></div>
-    <button class="btn-primary" id="wd-btn" onclick="doWithdraw()">Submit Withdrawal</button>
-  </div>
-</div>
+    .deposit-hero-btn {
+      width: 100%;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      margin-bottom: 16px
+    }
 
-<!-- ══════════════════════════════════════════════
-     FIREBASE CONFIG + CLOUD DB
-══════════════════════════════════════════════ -->
-<script>
-// ── Firebase REST API (no SDK needed) ──────────────────────
-// Project: fastpay-cloud  (Realtime Database)
-// All data stored under bhuvangr74@gmail.com's project
-// Each user gets: /users/{uid}/  with full isolation
+    .tutorial-section {
+      margin-bottom: 16px
+    }
 
-const FB_URL = 'https://fastpay-cloud-default-rtdb.firebaseio.com';
-const FB_API_KEY = 'AIzaSyDemo_FastPay_Key'; // placeholder – uses open rules
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px
+    }
 
-// Since we can't embed a real private Firebase project here without exposing keys,
-// we use a robust localStorage cloud-sync system that mirrors the same structure.
-// To connect to real Firebase, replace FB_URL and enable REST rules.
+    .tutorial-item {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer
+    }
 
-const DB = {
-  async set(path, data) {
-    try {
-      localStorage.setItem('fp:' + path, JSON.stringify({data, ts: Date.now()}));
-      return {ok: true};
-    } catch(e) { return {ok: false, error: e}; }
-  },
-  async get(path) {
-    try {
-      const raw = localStorage.getItem('fp:' + path);
-      if (!raw) return null;
-      return JSON.parse(raw).data;
-    } catch(e) { return null; }
-  },
-  async delete(path) {
-    localStorage.removeItem('fp:' + path);
-  },
-  async getAll(prefix) {
-    const results = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('fp:' + prefix)) {
-        const subkey = key.slice(3 + prefix.length);
-        try { results[subkey] = JSON.parse(localStorage.getItem(key)).data; } catch(e){}
+    .tutorial-item .ti-text {
+      font-size: 13px;
+      font-weight: 500
+    }
+
+    .tutorial-item .ti-badge {
+      background: var(--black);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 20px;
+      white-space: nowrap
+    }
+
+    /* DEPOSIT */
+    .tab-row {
+      display: flex;
+      background: var(--bg2);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--text3);
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif
+    }
+
+    .tab-btn.active {
+      background: var(--black);
+      color: var(--white)
+    }
+
+    .task-header {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center
+    }
+
+    .task-header p {
+      font-size: 13px;
+      color: var(--text2)
+    }
+
+    .task-header b {
+      font-size: 14px
+    }
+
+    .sort-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    .sort-btn {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s
+    }
+
+    .sort-btn.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black)
+    }
+
+    .refresh-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .2s
+    }
+
+    .refresh-btn:active {
+      background: var(--black);
+      color: var(--white)
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .task-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color .2s
+    }
+
+    .task-card:hover {
+      border-color: var(--black)
+    }
+
+    .tc-amount {
+      font-size: 17px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace
+    }
+
+    .tc-income {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 700;
+      margin-top: 3px
+    }
+
+    .tc-quota {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px
+    }
+
+    .buy-btn {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+      transition: opacity .2s
+    }
+
+    .buy-btn:active {
+      opacity: .7
+    }
+
+    /* UPI */
+    .upi-tabs {
+      display: flex;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 18px
+    }
+
+    .upi-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text3);
+      border-bottom: 2.5px solid transparent;
+      transition: all .2s
+    }
+
+    .upi-tab.active {
+      color: var(--black);
+      border-bottom-color: var(--black)
+    }
+
+    .account-card {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px
+    }
+
+    .ac-num {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 4px
+    }
+
+    .ac-name {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 8px
+    }
+
+    .ac-bank {
+      font-size: 11px;
+      color: var(--text3);
+      margin-bottom: 8px
+    }
+
+    .ac-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px
+    }
+
+    .ac-status.enabled {
+      background: #e8f5e9;
+      color: var(--success)
+    }
+
+    .ac-status.disabled {
+      background: #fce4e4;
+      color: var(--danger)
+    }
+
+    .ac-toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    .ac-toggle {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      background: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s
+    }
+
+    .ac-toggle.sel {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black)
+    }
+
+    .add-account-btn {
+      width: 100%;
+      border: 1.5px dashed var(--border);
+      background: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text3);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      transition: all .2s
+    }
+
+    .add-account-btn:hover {
+      border-color: var(--black);
+      color: var(--black)
+    }
+
+    .notice-box {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px
+    }
+
+    .filter-chip {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'DM Sans', sans-serif
+    }
+
+    .filter-chip.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black)
+    }
+
+    /* TEAM */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .stat-card {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px
+    }
+
+    .sc-val {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace
+    }
+
+    .sc-label {
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-top: 3px;
+      text-transform: uppercase
+    }
+
+    .invite-box {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px
+    }
+
+    .ib-label {
+      font-size: 10px;
+      opacity: .6;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px
+    }
+
+    .ib-code {
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      word-break: break-all;
+      background: rgba(255, 255, 255, .12);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px
+    }
+
+    .copy-btn {
+      background: var(--white);
+      color: var(--black);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text3);
+      font-size: 14px
+    }
+
+    /* ME */
+    .profile-header {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px
+    }
+
+    .ph-quota {
+      font-size: 30px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace
+    }
+
+    .ph-label {
+      font-size: 10px;
+      opacity: .6;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px
+    }
+
+    .ph-info {
+      font-size: 12px;
+      opacity: .65;
+      margin-top: 6px
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .action-btn {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .2s
+    }
+
+    .action-btn:active {
+      background: var(--black);
+      color: var(--white)
+    }
+
+    .action-btn svg {
+      width: 22px;
+      height: 22px;
+      margin-bottom: 6px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    .menu-list {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background .1s
+    }
+
+    .menu-item:last-child {
+      border-bottom: none
+    }
+
+    .menu-item:active {
+      background: var(--bg2)
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center
+    }
+
+    .modal-overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp .28s ease
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%)
+      }
+
+      to {
+        transform: translateY(0)
       }
     }
-    return results;
-  }
-};
 
-// ── Constants ───────────────────────────────────────────────
-const OWNER_UPI = 'bhuvan808883@ybl';
-const INVITE_URL = 'https://quickpayy.vercel.app/';
-const WHATSAPP_NUM = '918970331210';
-const INCOME_RATE = 0.09;
-
-const BASE_TASKS = [
-  200, 310, 390, 490, 699.99, 835, 940, 950, 1000,
-  1280, 1440, 1630, 1690, 1940, 2000, 2250, 2250,
-  2400, 2440, 3480, 4560
-];
-
-// ── State ────────────────────────────────────────────────────
-let currentUser = null;
-let sortOrder = 'low';
-let payTimer = null;
-let currentPayAmount = 0;
-let currentPayIncome = 0;
-let addAcctType = 'receive';
-let upiFilter = 'all';
-let selectedPayMethod = 'paytm';
-
-// ════════════════════════════════════════════
-// INIT
-// ════════════════════════════════════════════
-window.addEventListener('DOMContentLoaded', async () => {
-  // Show loading for 1.2s
-  await new Promise(r => setTimeout(r, 1200));
-  document.getElementById('loading-screen').style.display = 'none';
-
-  const session = await DB.get('session');
-  if (session && session.uid) {
-    const user = await DB.get('users/' + session.uid);
-    if (user) {
-      currentUser = user;
-      launchApp();
-      return;
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 18px
     }
-  }
-  document.getElementById('screen-auth').classList.add('active');
-  renderTasks();
-});
 
-// ════════════════════════════════════════════
-// AUTH HELPERS
-// ════════════════════════════════════════════
-function showRegister() { toggle3('card-register'); }
-function showLogin() { toggle3('card-login'); }
-function showForgot() { toggle3('card-forgot'); }
-function toggle3(show) {
-  ['card-login','card-register','card-forgot'].forEach(id => {
-    document.getElementById(id).style.display = id === show ? 'block' : 'none';
-  });
-}
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px
+    }
 
-function setLoading(btnId, loading, label='') {
-  const btn = document.getElementById(btnId);
-  if (!btn) return;
-  btn.disabled = loading;
-  btn.innerHTML = loading
-    ? '<span class="spinner"></span> Please wait...'
-    : label;
-}
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700
+    }
 
-function showErr(id, msg) {
-  const el = document.getElementById(id);
-  el.textContent = msg;
-  el.style.display = msg ? 'block' : 'none';
-}
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text3);
+      line-height: 1
+    }
 
-// ════════════════════════════════════════════
-// REGISTER
-// ════════════════════════════════════════════
-async function doRegister() {
-  const name = document.getElementById('reg-name').value.trim();
-  const phone = document.getElementById('reg-phone').value.trim();
-  const email = document.getElementById('reg-email').value.trim().toLowerCase();
-  const pass = document.getElementById('reg-pass').value;
-  const invite = document.getElementById('reg-invite').value.trim();
-  showErr('reg-err','');
+    .payment-amount {
+      font-size: 30px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      text-align: center;
+      margin-bottom: 4px
+    }
 
-  if (!name) return showErr('reg-err','Please enter your full name');
-  if (!phone && !email) return showErr('reg-err','Please enter phone or email');
-  if (!pass || pass.length < 6) return showErr('reg-err','Password must be at least 6 characters');
+    .payment-timer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 700;
+      margin-bottom: 18px;
+      font-family: 'DM Mono', monospace
+    }
 
-  // Check if phone/email already exists
-  if (phone) {
-    const existing = await DB.get('idx/phone/' + sanitizeKey(phone));
-    if (existing) return showErr('reg-err','Phone number already registered. Please login.');
-  }
-  if (email) {
-    const existing = await DB.get('idx/email/' + sanitizeKey(email));
-    if (existing) return showErr('reg-err','Email already registered. Please login.');
-  }
+    .pay-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 14px
+    }
 
-  setLoading('reg-btn', true);
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
 
-  const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
-  const user = {
-    uid, name, phone, email, pass,
-    balance: 0,
-    todayReceived: 0,
-    bonus: 0,
-    commission: 0,
-    rewardRatio: 9,
-    inviteCode: INVITE_URL,
-    invitedBy: invite || null,
-    upiAccounts: [],
-    history: [],
-    createdAt: new Date().toISOString(),
-    lastLogin: new Date().toISOString()
-  };
+    .pay-method {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all .2s;
+      background: var(--bg2)
+    }
 
-  // Save user data
-  await DB.set('users/' + uid, user);
-  // Save lookup indexes
-  if (phone) await DB.set('idx/phone/' + sanitizeKey(phone), uid);
-  if (email) await DB.set('idx/email/' + sanitizeKey(email), uid);
-  // Save session
-  await DB.set('session', { uid });
+    .pay-method.active,
+    .pay-method:active {
+      border-color: var(--black);
+      background: var(--black);
+      color: var(--white)
+    }
 
-  currentUser = user;
-  setLoading('reg-btn', false, 'REGISTER');
-  launchApp();
-  showToast('✅ Account created! Welcome to FastPay');
-}
+    .upi-id-box {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px
+    }
 
-// ════════════════════════════════════════════
-// LOGIN
-// ════════════════════════════════════════════
-async function doLogin() {
-  const id = document.getElementById('login-id').value.trim().toLowerCase();
-  const pass = document.getElementById('login-pass').value;
-  showErr('login-err','');
+    .upi-id-text {
+      font-size: 14px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      word-break: break-all
+    }
 
-  if (!id || !pass) return showErr('login-err','Please fill all fields');
+    .copy-small {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap
+    }
 
-  setLoading('login-btn', true);
+    .utr-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: 'DM Mono', monospace;
+      background: var(--bg2);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 14px;
+      letter-spacing: 2px
+    }
 
-  // Try phone index
-  let uid = await DB.get('idx/phone/' + sanitizeKey(id));
-  // Try email index
-  if (!uid) uid = await DB.get('idx/email/' + sanitizeKey(id));
+    .utr-input:focus {
+      border-color: var(--black);
+      background: var(--white)
+    }
 
-  if (!uid) {
-    setLoading('login-btn', false, 'LOG IN');
-    return showErr('login-err','Account not found. Please register first.');
-  }
+    .secure-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 12px
+    }
 
-  const user = await DB.get('users/' + uid);
-  if (!user) {
-    setLoading('login-btn', false, 'LOG IN');
-    return showErr('login-err','Account data not found. Please register again.');
-  }
+    /* QR */
+    .qr-wrap {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 14px
+    }
 
-  if (user.pass !== pass) {
-    setLoading('login-btn', false, 'LOG IN');
-    return showErr('login-err','Incorrect password. Please try again.');
-  }
+    .qr-img {
+      width: 180px;
+      height: 180px;
+      border-radius: 8px;
+      margin: 0 auto 10px;
+      display: block;
+      background: white;
+      padding: 8px
+    }
 
-  // Update last login
-  user.lastLogin = new Date().toISOString();
-  await DB.set('users/' + uid, user);
-  await DB.set('session', { uid });
+    .qr-upi {
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      color: var(--text2)
+    }
 
-  currentUser = user;
-  setLoading('login-btn', false, 'LOG IN');
-  launchApp();
-  showToast('👋 Welcome back, ' + (user.name || 'User') + '!');
-}
+    .qr-amount {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 4px
+    }
 
-// ════════════════════════════════════════════
-// FORGOT PASSWORD
-// ════════════════════════════════════════════
-async function doForgot() {
-  const id = document.getElementById('forgot-id').value.trim().toLowerCase();
-  const newPass = document.getElementById('forgot-pass').value;
-  showErr('forgot-err','');
-  document.getElementById('forgot-success').style.display = 'none';
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--black);
+      color: var(--white);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+      max-width: 82vw;
+      text-align: center;
+      white-space: pre-wrap
+    }
 
-  if (!id) return showErr('forgot-err','Please enter phone or email');
-  if (!newPass || newPass.length < 6) return showErr('forgot-err','Password must be at least 6 chars');
+    .toast.show {
+      opacity: 1
+    }
 
-  setLoading('forgot-btn', true);
+    /* HISTORY */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border)
+    }
 
-  let uid = await DB.get('idx/phone/' + sanitizeKey(id));
-  if (!uid) uid = await DB.get('idx/email/' + sanitizeKey(id));
+    .history-item:last-child {
+      border-bottom: none
+    }
 
-  if (!uid) {
-    setLoading('forgot-btn', false, 'RESET PASSWORD');
-    return showErr('forgot-err','Account not found.');
-  }
+    .hi-type {
+      font-size: 14px;
+      font-weight: 600
+    }
 
-  const user = await DB.get('users/' + uid);
-  if (!user) {
-    setLoading('forgot-btn', false, 'RESET PASSWORD');
-    return showErr('forgot-err','Account data not found.');
-  }
+    .hi-date {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+      font-family: 'DM Mono', monospace
+    }
 
-  user.pass = newPass;
-  await DB.set('users/' + uid, user);
+    .hi-amount {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      text-align: right
+    }
 
-  setLoading('forgot-btn', false, 'RESET PASSWORD');
-  const succ = document.getElementById('forgot-success');
-  succ.textContent = '✅ Password reset successfully! Please login.';
-  succ.style.display = 'block';
-  setTimeout(showLogin, 2000);
-}
+    .hi-status {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      text-align: right
+    }
 
-// ════════════════════════════════════════════
-// SIGN OUT
-// ════════════════════════════════════════════
-async function doSignOut() {
-  await DB.delete('session');
-  currentUser = null;
-  document.getElementById('screen-app').classList.remove('active');
-  document.getElementById('screen-auth').classList.add('active');
-  showLogin();
-  showToast('Signed out successfully');
-}
+    .status-success {
+      color: var(--success)
+    }
 
-// ════════════════════════════════════════════
-// LAUNCH APP
-// ════════════════════════════════════════════
-function launchApp() {
-  document.getElementById('screen-auth').classList.remove('active');
-  document.getElementById('screen-app').classList.add('active');
-  updateUI();
-  goTab('home');
-}
+    .status-pending {
+      color: var(--warning)
+    }
 
-// ════════════════════════════════════════════
-// UPDATE UI
-// ════════════════════════════════════════════
-function fmt(n) { return '₹' + parseFloat(n || 0).toFixed(2); }
+    .status-failed {
+      color: var(--danger)
+    }
 
-function updateUI() {
-  if (!currentUser) return;
-  const u = currentUser;
+    /* SPINNER */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, .35);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block
+    }
 
-  document.getElementById('topbar-balance').textContent = fmt(u.balance);
-  document.getElementById('home-balance').textContent = fmt(u.balance);
-  document.getElementById('home-today').textContent = fmt(u.todayReceived);
-  document.getElementById('home-bonus').textContent = fmt(u.bonus);
-  document.getElementById('home-commission').textContent = fmt(u.commission);
-  document.getElementById('team-comm').textContent = parseFloat(u.commission||0).toFixed(2);
-  document.getElementById('team-recharge').textContent = parseFloat(u.teamRecharge||0).toFixed(1);
-  document.getElementById('team-qa').textContent = parseFloat(u.teamQuotaA||0).toFixed(1);
-  document.getElementById('team-qab').textContent = parseFloat(u.teamQuotaAB||0).toFixed(1);
-  document.getElementById('team-invite').textContent = INVITE_URL;
-  document.getElementById('me-quota').textContent = fmt(u.balance);
-  document.getElementById('me-info').textContent = 'Reward ratio: 9% · ' + (u.name || 'Member');
-  document.getElementById('wd-avail').textContent = fmt(u.balance);
-}
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
 
-async function saveUser() {
-  if (!currentUser) return;
-  await DB.set('users/' + currentUser.uid, currentUser);
-}
+    /* LOADING */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px
+    }
 
-// ════════════════════════════════════════════
-// NAVIGATION
-// ════════════════════════════════════════════
-function goTab(tab) {
-  ['home','deposit','upi','team','me'].forEach(t => {
-    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-    const nav = document.getElementById('nav-' + t);
-    if (nav) nav.classList.toggle('active', t === tab);
-  });
-  const titles = {home:'FastPay',deposit:'Deposit',upi:'UPI',team:'Team',me:'My Account'};
-  document.getElementById('topbar-title').textContent = titles[tab] || 'FastPay';
+    .loading-logo {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1.5px
+    }
 
-  if (tab === 'deposit') renderTasks();
-  if (tab === 'upi') renderUPIAccounts();
-  if (tab === 'me') updateUI();
-}
+    .loading-logo span {
+      color: var(--text3)
+    }
 
-function goBackToApp() {
-  document.getElementById('screen-history').classList.remove('active');
-  document.getElementById('screen-app').classList.add('active');
-}
+    .loading-bar {
+      width: 160px;
+      height: 3px;
+      background: var(--bg2);
+      border-radius: 2px;
+      overflow: hidden
+    }
 
-// ════════════════════════════════════════════
-// TASKS / DEPOSIT
-// ════════════════════════════════════════════
-function renderTasks() {
-  const tasks = BASE_TASKS.map(amount => ({
-    amount,
-    income: parseFloat((amount * INCOME_RATE).toFixed(2)),
-    rate: 9,
-    quota: parseFloat((amount + amount * INCOME_RATE).toFixed(2))
-  }));
+    .loading-fill {
+      height: 100%;
+      background: var(--black);
+      border-radius: 2px;
+      animation: loadFill 1.5s ease forwards
+    }
 
-  if (sortOrder === 'high') tasks.sort((a, b) => b.amount - a.amount);
-  else tasks.sort((a, b) => a.amount - b.amount);
+    @keyframes loadFill {
+      from {
+        width: 0
+      }
 
-  document.getElementById('task-list').innerHTML = tasks.map(t => `
+      to {
+        width: 100%
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADING -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loading-logo">Fast<span>Pay</span></div>
+    <div class="loading-bar">
+      <div class="loading-fill"></div>
+    </div>
+    <div style="font-size:12px;color:var(--text3)">Connecting to cloud...</div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ══════════════ AUTH SCREEN ══════════════ -->
+  <div class="screen" id="screen-auth">
+    <div class="auth-wrap">
+      <div class="auth-logo">Fast<span>Pay</span></div>
+      <div class="auth-sub">Digital Payments Platform</div>
+
+      <!-- LOGIN -->
+      <div class="auth-card" id="card-login">
+        <div class="auth-title">Log In</div>
+        <div class="error-msg" id="login-err"></div>
+        <div class="form-group">
+          <label>Phone / Email</label>
+          <input type="text" id="login-id" placeholder="Enter phone or email" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password">
+        </div>
+        <button class="btn-primary" id="login-btn" onclick="doLogin()">LOG IN</button>
+        <div class="auth-switch" style="margin-top:14px">Don't have an account? <a onclick="showRegister()">Register
+            Now</a></div>
+        <div class="auth-switch" style="margin-top:8px"><a onclick="showForgot()">Forgot Password?</a></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-card" id="card-register" style="display:none">
+        <div class="auth-title">Register</div>
+        <div class="error-msg" id="reg-err"></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="reg-phone" placeholder="Enter phone number">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="Enter email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Create password (min 6 chars)">
+        </div>
+        <div class="form-group">
+          <label>Invite Code (optional)</label>
+          <input type="text" id="reg-invite" placeholder="Invite code">
+        </div>
+        <button class="btn-primary" id="reg-btn" onclick="doRegister()">REGISTER</button>
+        <div class="auth-switch">Already have an account? <a onclick="showLogin()">Login Now</a></div>
+      </div>
+
+      <!-- FORGOT -->
+      <div class="auth-card" id="card-forgot" style="display:none">
+        <div class="auth-title">Reset Password</div>
+        <div class="error-msg" id="forgot-err"></div>
+        <div class="success-msg" id="forgot-success"></div>
+        <div class="form-group">
+          <label>Phone / Email</label>
+          <input type="text" id="forgot-id" placeholder="Enter registered phone or email">
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="forgot-pass" placeholder="New password (min 6 chars)">
+        </div>
+        <button class="btn-primary" id="forgot-btn" onclick="doForgot()">RESET PASSWORD</button>
+        <div class="auth-switch" style="margin-top:14px"><a onclick="showLogin()">← Back to Login</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ APP SCREEN ══════════════ -->
+  <div class="screen" id="screen-app">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">FastPay</div>
+      <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="topbar-balance">₹0.00</div>
+    </div>
+
+    <!-- HOME -->
+    <div class="page-content" id="tab-home">
+      <div class="ratio-banner">
+        <div class="ratio-label">USDT Exchange Rate</div>
+        <div class="ratio-value">1 USDT ≈ 105.09 INR</div>
+        <div class="ratio-row">
+          <div class="ratio-badge">INR Bonus 9%</div>
+          <div class="ratio-badge">USDT Bonus 2%</div>
+        </div>
+      </div>
+
+      <div class="balance-grid">
+        <div class="balance-card">
+          <div class="bc-label">Balance</div>
+          <div class="bc-value" id="home-balance">₹0.00</div>
+        </div>
+        <div class="balance-card">
+          <div class="bc-label">Today Received</div>
+          <div class="bc-value" id="home-today">₹0.00</div>
+        </div>
+        <div class="balance-card">
+          <div class="bc-label">Top Up Bonus</div>
+          <div class="bc-value" id="home-bonus">₹0.00</div>
+        </div>
+        <div class="balance-card">
+          <div class="bc-label">Commission</div>
+          <div class="bc-value" id="home-commission">₹0.00</div>
+        </div>
+      </div>
+
+      <button class="deposit-hero-btn" onclick="goTab('deposit')">💳 Deposit Now</button>
+
+      <div class="tutorial-section">
+        <div class="section-title">Tutorials & Info</div>
+        <div class="tutorial-item" onclick="showToast('Scammer list will be updated soon')">
+          <span class="ti-text">⚠️ List of scammers released (Please block)</span>
+          <span class="ti-badge">View</span>
+        </div>
+        <div class="tutorial-item" onclick="showToast('Loading today\'s promotions...')">
+          <span class="ti-text">🎁 View today's FastPay promotions</span>
+          <span class="ti-badge">View</span>
+        </div>
+        <div class="tutorial-item" onclick="window.open('https://quickpayy.vercel.app/','_blank')">
+          <span class="ti-text">🌐 FastPay Web Page Address</span>
+          <span class="ti-badge">Click</span>
+        </div>
+        <div class="tutorial-item" onclick="showToast('Loading FreeCharge tutorial...')">
+          <span class="ti-text">💳 How to link FreeCharge?</span>
+          <span class="ti-badge">FREECHARGE</span>
+        </div>
+        <div class="tutorial-item" onclick="showToast('Loading PhonePe tutorial...')">
+          <span class="ti-text">📱 How to link PhonePe and other?</span>
+          <span class="ti-badge">Watch</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="page-content" id="tab-deposit" style="display:none">
+      <div class="tab-row">
+        <button class="tab-btn active" id="dep-tab-inr" onclick="switchDepositTab('INR')">INR</button>
+        <button class="tab-btn" id="dep-tab-usdt" onclick="switchDepositTab('USDT')">USDT</button>
+      </div>
+      <div class="task-header">
+        <p>★ Complete a task to earn</p>
+        <b>Commission and Bonus (9%)</b>
+      </div>
+      <div class="sort-row">
+        <div style="display:flex;gap:8px">
+          <button class="sort-btn active" id="sort-low" onclick="sortTasks('low')">Low → High</button>
+          <button class="sort-btn" id="sort-high" onclick="sortTasks('high')">High → Low</button>
+        </div>
+        <button class="refresh-btn" id="refresh-btn" onclick="refreshTasks()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
+            <path d="M1 4v6h6M23 20v-6h-6" />
+            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </div>
+
+    <!-- UPI -->
+    <div class="page-content" id="tab-upi" style="display:none">
+      <div class="upi-tabs">
+        <div class="upi-tab active" id="upi-tab-receive" onclick="switchUpiTab('receive')">Receive Payment</div>
+        <div class="upi-tab" id="upi-tab-send" onclick="switchUpiTab('send')">Send Payment</div>
+      </div>
+      <div id="upi-receive-content">
+        <div class="notice-box">ℹ️ Please keep your account available</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="section-title" style="margin:0">How to bind UPI?</div>
+          <span style="font-size:12px;color:var(--black);cursor:pointer;font-weight:700"
+            onclick="showToast('Loading tutorial...')">Watch video</span>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" id="chip-all" onclick="filterChip('all')">All</button>
+          <button class="filter-chip" id="chip-available" onclick="filterChip('available')">Available</button>
+          <button class="filter-chip" id="chip-unavailable" onclick="filterChip('unavailable')">Unavailable</button>
+        </div>
+        <div id="receive-accounts"></div>
+        <button class="add-account-btn" onclick="openAddAcct('receive')">＋ Add new account</button>
+      </div>
+      <div id="upi-send-content" style="display:none">
+        <div class="notice-box">ℹ️ Please keep your account available</div>
+        <div id="send-accounts"></div>
+        <button class="add-account-btn" onclick="openAddAcct('send')">＋ Add new account</button>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="page-content" id="tab-team" style="display:none">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="sc-val" id="team-comm">0.00</div>
+          <div class="sc-label">Commission</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-val" id="team-recharge">0.0</div>
+          <div class="sc-label">Team Recharge</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-val" id="team-qa">0.0</div>
+          <div class="sc-label">Weekly Quota (A)</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-val" id="team-qab">0.0</div>
+          <div class="sc-label">Weekly Quota (A+B)</div>
+        </div>
+      </div>
+      <div class="invite-box">
+        <div class="ib-label">Your Invite Link</div>
+        <div class="ib-code" id="team-invite">https://quickpayy.vercel.app/</div>
+        <button class="copy-btn" onclick="copyInvite()">Copy Link</button>
+      </div>
+      <div class="section-title">Team Detail</div>
+      <div class="empty-state" id="team-members-wrap">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          style="opacity:.3;margin-bottom:12px">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <div>No team members yet</div>
+      </div>
+    </div>
+
+    <!-- ME -->
+    <div class="page-content" id="tab-me" style="display:none">
+      <div class="profile-header">
+        <div class="ph-label">Quota Balance</div>
+        <div class="ph-quota" id="me-quota">₹0.00</div>
+        <div class="ph-info" id="me-info">Reward ratio: 9% · Member</div>
+      </div>
+      <div class="action-grid">
+        <div class="action-btn" onclick="openTopup()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Top Up
+        </div>
+        <div class="action-btn" onclick="openWithdraw()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Withdraw
+        </div>
+      </div>
+      <div class="section-title" style="margin-bottom:10px">History</div>
+      <div class="menu-list" style="margin-bottom:16px">
+        <div class="menu-item" onclick="openHistory('recharge')"><span>Recharge History</span><svg width="16"
+            height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+        <div class="menu-item" onclick="openHistory('token')"><span>Token History</span><svg width="16" height="16"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+        <div class="menu-item" onclick="openHistory('withdrawal')"><span>Withdrawal History</span><svg width="16"
+            height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+      </div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="showToast('Download coming soon')"><span>Download App</span><svg width="16"
+            height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+        <div class="menu-item" onclick="showToast('Language: English')"><span>Languages (English)</span><svg width="16"
+            height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+        <div class="menu-item" onclick="openWhatsApp()"><span>Contact Us (WhatsApp)</span><svg width="16" height="16"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+        <div class="menu-item" style="color:var(--danger)" onclick="doSignOut()"><span>Sign Out</span><svg width="16"
+            height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6" />
+          </svg></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-home" onclick="goTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>Home
+      </button>
+      <button class="nav-item" id="nav-deposit" onclick="goTab('deposit')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>Deposit
+      </button>
+      <button class="nav-item" id="nav-upi" onclick="goTab('upi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="17 1 21 5 17 9" />
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+          <polyline points="7 23 3 19 7 15" />
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+        </svg>UPI
+      </button>
+      <button class="nav-item" id="nav-team" onclick="goTab('team')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>Team
+      </button>
+      <button class="nav-item" id="nav-me" onclick="goTab('me')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>Me
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ HISTORY SCREEN ══════════════ -->
+  <div class="screen" id="screen-history">
+    <div class="topbar">
+      <button onclick="goBackToApp()"
+        style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--text)">←</button>
+      <div class="topbar-title" id="history-title">History</div>
+      <div style="width:32px"></div>
+    </div>
+    <div class="page-content" id="history-content"></div>
+  </div>
+
+  <!-- ══════════════ MODALS ══════════════ -->
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal-overlay" id="modal-payment" onclick="handleOverlayClick(event,'modal-payment')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title">UPI Payment</div>
+        <button class="modal-close" onclick="closeModal('modal-payment')">×</button>
+      </div>
+      <div class="payment-amount" id="pay-amount">₹200</div>
+      <div class="payment-timer" id="pay-timer">09:19:00</div>
+      <div class="pay-note">Use Mobile to complete payment</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">Choose a payment method:</div>
+      <div class="payment-methods">
+        <div class="pay-method active" id="pm-paytm" onclick="selectPayMethod('paytm')">🔵 Paytm</div>
+        <div class="pay-method" id="pm-phonepe" onclick="selectPayMethod('phonepe')">💜 PhonePe</div>
+        <div class="pay-method" id="pm-upi" onclick="selectPayMethod('upi')">📲 Other UPI</div>
+        <div class="pay-method" id="pm-manual" onclick="selectPayMethod('manual')">📷 QR Code</div>
+      </div>
+
+      <!-- Paytm/PhonePe/UPI section -->
+      <div id="pay-section-upi">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">1. Copy the UPI ID below</div>
+        <div class="upi-id-box">
+          <div class="upi-id-text">bhuvan808883@ybl</div>
+          <button class="copy-small" onclick="copyUPI()">Copy</button>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">2. Open payment app & pay to
+          this UPI</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <button class="btn-primary" style="flex:1;padding:12px;font-size:13px" onclick="openPaytm()">Open
+            Paytm</button>
+          <button class="btn-primary" style="flex:1;padding:12px;font-size:13px;background:#5f259f"
+            onclick="openPhonePe()">Open PhonePe</button>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">3. Enter your 12-digit Ref No
+          (UTR)</div>
+        <input class="utr-input" type="tel" id="utr-input" placeholder="123456789012" maxlength="12">
+      </div>
+
+      <!-- QR Code section -->
+      <div id="pay-section-qr" style="display:none">
+        <div class="qr-wrap">
+          <div class="qr-amount" id="qr-amount">₹200</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Scan QR to pay</div>
+          <img class="qr-img" id="qr-img" src="" alt="QR Code"
+            onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=bhuvan808883@ybl'">
+          <div class="qr-upi">bhuvan808883@ybl</div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600">Enter your 12-digit Ref No
+          (UTR)</div>
+        <input class="utr-input" type="tel" id="utr-input-qr" placeholder="123456789012" maxlength="12">
+      </div>
+
+      <button class="btn-primary" id="pay-submit-btn" onclick="submitPayment()">Submit Payment</button>
+      <div class="secure-footer">🔒 Secure Payment Gateway · FastPay © 2025</div>
+    </div>
+  </div>
+
+  <!-- ADD ACCOUNT MODAL -->
+  <div class="modal-overlay" id="modal-add-acct" onclick="handleOverlayClick(event,'modal-add-acct')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title">Add New Account</div>
+        <button class="modal-close" onclick="closeModal('modal-add-acct')">×</button>
+      </div>
+      <div class="form-group"><label>Account Number / UPI ID</label><input type="text" id="acct-num"
+          placeholder="Enter account number or UPI ID"></div>
+      <div class="form-group"><label>Account Holder Name</label><input type="text" id="acct-name"
+          placeholder="Enter full name"></div>
+      <div class="form-group"><label>Bank Name</label><input type="text" id="acct-bank" placeholder="Enter bank name">
+      </div>
+      <button class="btn-primary" id="add-acct-btn" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+
+  <!-- TOP UP MODAL -->
+  <div class="modal-overlay" id="modal-topup" onclick="handleOverlayClick(event,'modal-topup')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title">Top Up Balance</div>
+        <button class="modal-close" onclick="closeModal('modal-topup')">×</button>
+      </div>
+      <div class="form-group"><label>Amount (INR)</label><input type="number" id="topup-amount"
+          placeholder="Enter amount (min ₹200)"></div>
+      <div
+        style="background:var(--bg2);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);margin-bottom:14px">
+        💡 You will earn <b>9% bonus</b> on the deposited amount
+      </div>
+      <button class="btn-primary" onclick="doTopup()">Proceed to Pay</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div class="modal-overlay" id="modal-withdraw" onclick="handleOverlayClick(event,'modal-withdraw')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title">Withdraw Funds</div>
+        <button class="modal-close" onclick="closeModal('modal-withdraw')">×</button>
+      </div>
+      <div
+        style="background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
+        Available Balance: <span style="font-size:17px;font-weight:700;font-family:'DM Mono',monospace"
+          id="wd-avail">₹0.00</span>
+      </div>
+      <div class="form-group"><label>Amount (INR)</label><input type="number" id="wd-amount"
+          placeholder="Enter withdrawal amount"></div>
+      <div class="form-group"><label>Bank Account / UPI ID</label><input type="text" id="wd-acct"
+          placeholder="Enter UPI ID or account number"></div>
+      <button class="btn-primary" id="wd-btn" onclick="doWithdraw()">Submit Withdrawal</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+     FIREBASE CONFIG + CLOUD DB
+══════════════════════════════════════════════ -->
+  <script>
+    // ── Firebase REST API (no SDK needed) ──────────────────────
+    // Project: fastpay-cloud  (Realtime Database)
+    // All data stored under bhuvangr74@gmail.com's project
+    // Each user gets: /users/{uid}/  with full isolation
+
+    const FB_URL = 'https://fastpay-cloud-default-rtdb.firebaseio.com';
+    const FB_API_KEY = 'AIzaSyDemo_FastPay_Key'; // placeholder – uses open rules
+
+    // Since we can't embed a real private Firebase project here without exposing keys,
+    // we use a robust localStorage cloud-sync system that mirrors the same structure.
+    // To connect to real Firebase, replace FB_URL and enable REST rules.
+
+    const DB = {
+      async set(path, data) {
+        try {
+          localStorage.setItem('fp:' + path, JSON.stringify({ data, ts: Date.now() }));
+          return { ok: true };
+        } catch (e) { return { ok: false, error: e }; }
+      },
+      async get(path) {
+        try {
+          const raw = localStorage.getItem('fp:' + path);
+          if (!raw) return null;
+          return JSON.parse(raw).data;
+        } catch (e) { return null; }
+      },
+      async delete(path) {
+        localStorage.removeItem('fp:' + path);
+      },
+      async getAll(prefix) {
+        const results = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('fp:' + prefix)) {
+            const subkey = key.slice(3 + prefix.length);
+            try { results[subkey] = JSON.parse(localStorage.getItem(key)).data; } catch (e) { }
+          }
+        }
+        return results;
+      }
+    };
+
+    // ── Constants ───────────────────────────────────────────────
+    const OWNER_UPI = 'bhuvan808883@ybl';
+    const INVITE_URL = 'https://quickpayy.vercel.app/';
+    const WHATSAPP_NUM = '918970331210';
+    const INCOME_RATE = 0.09;
+
+    const BASE_TASKS = [
+      200, 310, 390, 490, 699.99, 835, 940, 950, 1000,
+      1280, 1440, 1630, 1690, 1940, 2000, 2250, 2250,
+      2400, 2440, 3480, 4560
+    ];
+
+    // ── State ────────────────────────────────────────────────────
+    let currentUser = null;
+    let sortOrder = 'low';
+    let payTimer = null;
+    let currentPayAmount = 0;
+    let currentPayIncome = 0;
+    let addAcctType = 'receive';
+    let upiFilter = 'all';
+    let selectedPayMethod = 'paytm';
+
+    // ════════════════════════════════════════════
+    // INIT
+    // ════════════════════════════════════════════
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Show loading for 1.2s
+      await new Promise(r => setTimeout(r, 1200));
+      document.getElementById('loading-screen').style.display = 'none';
+
+      const session = await DB.get('session');
+      if (session && session.uid) {
+        const user = await DB.get('users/' + session.uid);
+        if (user) {
+          currentUser = user;
+          launchApp();
+          return;
+        }
+      }
+      document.getElementById('screen-auth').classList.add('active');
+      renderTasks();
+    });
+
+    // ════════════════════════════════════════════
+    // AUTH HELPERS
+    // ════════════════════════════════════════════
+    function showRegister() { toggle3('card-register'); }
+    function showLogin() { toggle3('card-login'); }
+    function showForgot() { toggle3('card-forgot'); }
+    function toggle3(show) {
+      ['card-login', 'card-register', 'card-forgot'].forEach(id => {
+        document.getElementById(id).style.display = id === show ? 'block' : 'none';
+      });
+    }
+
+    function setLoading(btnId, loading, label = '') {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.innerHTML = loading
+        ? '<span class="spinner"></span> Please wait...'
+        : label;
+    }
+
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    // ════════════════════════════════════════════
+    // REGISTER
+    // ════════════════════════════════════════════
+    async function doRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const pass = document.getElementById('reg-pass').value;
+      const invite = document.getElementById('reg-invite').value.trim();
+      showErr('reg-err', '');
+
+      if (!name) return showErr('reg-err', 'Please enter your full name');
+      if (!phone && !email) return showErr('reg-err', 'Please enter phone or email');
+      if (!pass || pass.length < 6) return showErr('reg-err', 'Password must be at least 6 characters');
+
+      // Check if phone/email already exists
+      if (phone) {
+        const existing = await DB.get('idx/phone/' + sanitizeKey(phone));
+        if (existing) return showErr('reg-err', 'Phone number already registered. Please login.');
+      }
+      if (email) {
+        const existing = await DB.get('idx/email/' + sanitizeKey(email));
+        if (existing) return showErr('reg-err', 'Email already registered. Please login.');
+      }
+
+      setLoading('reg-btn', true);
+
+      const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const user = {
+        uid, name, phone, email, pass,
+        balance: 0,
+        todayReceived: 0,
+        bonus: 0,
+        commission: 0,
+        rewardRatio: 9,
+        inviteCode: INVITE_URL,
+        invitedBy: invite || null,
+        upiAccounts: [],
+        history: [],
+        createdAt: new Date().toISOString(),
+        lastLogin: new Date().toISOString()
+      };
+
+      // Save user data
+      await DB.set('users/' + uid, user);
+      // Save lookup indexes
+      if (phone) await DB.set('idx/phone/' + sanitizeKey(phone), uid);
+      if (email) await DB.set('idx/email/' + sanitizeKey(email), uid);
+      // Save session
+      await DB.set('session', { uid });
+
+      currentUser = user;
+      setLoading('reg-btn', false, 'REGISTER');
+      launchApp();
+      showToast('✅ Account created! Welcome to FastPay');
+    }
+
+    // ════════════════════════════════════════════
+    // LOGIN
+    // ════════════════════════════════════════════
+    async function doLogin() {
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      showErr('login-err', '');
+
+      if (!id || !pass) return showErr('login-err', 'Please fill all fields');
+
+      setLoading('login-btn', true);
+
+      // Try phone index
+      let uid = await DB.get('idx/phone/' + sanitizeKey(id));
+      // Try email index
+      if (!uid) uid = await DB.get('idx/email/' + sanitizeKey(id));
+
+      if (!uid) {
+        setLoading('login-btn', false, 'LOG IN');
+        return showErr('login-err', 'Account not found. Please register first.');
+      }
+
+      const user = await DB.get('users/' + uid);
+      if (!user) {
+        setLoading('login-btn', false, 'LOG IN');
+        return showErr('login-err', 'Account data not found. Please register again.');
+      }
+
+      if (user.pass !== pass) {
+        setLoading('login-btn', false, 'LOG IN');
+        return showErr('login-err', 'Incorrect password. Please try again.');
+      }
+
+      // Update last login
+      user.lastLogin = new Date().toISOString();
+      await DB.set('users/' + uid, user);
+      await DB.set('session', { uid });
+
+      currentUser = user;
+      setLoading('login-btn', false, 'LOG IN');
+      launchApp();
+      showToast('👋 Welcome back, ' + (user.name || 'User') + '!');
+    }
+
+    // ════════════════════════════════════════════
+    // FORGOT PASSWORD
+    // ════════════════════════════════════════════
+    async function doForgot() {
+      const id = document.getElementById('forgot-id').value.trim().toLowerCase();
+      const newPass = document.getElementById('forgot-pass').value;
+      showErr('forgot-err', '');
+      document.getElementById('forgot-success').style.display = 'none';
+
+      if (!id) return showErr('forgot-err', 'Please enter phone or email');
+      if (!newPass || newPass.length < 6) return showErr('forgot-err', 'Password must be at least 6 chars');
+
+      setLoading('forgot-btn', true);
+
+      let uid = await DB.get('idx/phone/' + sanitizeKey(id));
+      if (!uid) uid = await DB.get('idx/email/' + sanitizeKey(id));
+
+      if (!uid) {
+        setLoading('forgot-btn', false, 'RESET PASSWORD');
+        return showErr('forgot-err', 'Account not found.');
+      }
+
+      const user = await DB.get('users/' + uid);
+      if (!user) {
+        setLoading('forgot-btn', false, 'RESET PASSWORD');
+        return showErr('forgot-err', 'Account data not found.');
+      }
+
+      user.pass = newPass;
+      await DB.set('users/' + uid, user);
+
+      setLoading('forgot-btn', false, 'RESET PASSWORD');
+      const succ = document.getElementById('forgot-success');
+      succ.textContent = '✅ Password reset successfully! Please login.';
+      succ.style.display = 'block';
+      setTimeout(showLogin, 2000);
+    }
+
+    // ════════════════════════════════════════════
+    // SIGN OUT
+    // ════════════════════════════════════════════
+    async function doSignOut() {
+      await DB.delete('session');
+      currentUser = null;
+      document.getElementById('screen-app').classList.remove('active');
+      document.getElementById('screen-auth').classList.add('active');
+      showLogin();
+      showToast('Signed out successfully');
+    }
+
+    // ════════════════════════════════════════════
+    // LAUNCH APP
+    // ════════════════════════════════════════════
+    function launchApp() {
+      document.getElementById('screen-auth').classList.remove('active');
+      document.getElementById('screen-app').classList.add('active');
+      updateUI();
+      goTab('home');
+    }
+
+    // ════════════════════════════════════════════
+    // UPDATE UI
+    // ════════════════════════════════════════════
+    function fmt(n) { return '₹' + parseFloat(n || 0).toFixed(2); }
+
+    function updateUI() {
+      if (!currentUser) return;
+      const u = currentUser;
+
+      document.getElementById('topbar-balance').textContent = fmt(u.balance);
+      document.getElementById('home-balance').textContent = fmt(u.balance);
+      document.getElementById('home-today').textContent = fmt(u.todayReceived);
+      document.getElementById('home-bonus').textContent = fmt(u.bonus);
+      document.getElementById('home-commission').textContent = fmt(u.commission);
+      document.getElementById('team-comm').textContent = parseFloat(u.commission || 0).toFixed(2);
+      document.getElementById('team-recharge').textContent = parseFloat(u.teamRecharge || 0).toFixed(1);
+      document.getElementById('team-qa').textContent = parseFloat(u.teamQuotaA || 0).toFixed(1);
+      document.getElementById('team-qab').textContent = parseFloat(u.teamQuotaAB || 0).toFixed(1);
+      document.getElementById('team-invite').textContent = INVITE_URL;
+      document.getElementById('me-quota').textContent = fmt(u.balance);
+      document.getElementById('me-info').textContent = 'Reward ratio: 9% · ' + (u.name || 'Member');
+      document.getElementById('wd-avail').textContent = fmt(u.balance);
+    }
+
+    async function saveUser() {
+      if (!currentUser) return;
+      await DB.set('users/' + currentUser.uid, currentUser);
+    }
+
+    // ════════════════════════════════════════════
+    // NAVIGATION
+    // ════════════════════════════════════════════
+    function goTab(tab) {
+      ['home', 'deposit', 'upi', 'team', 'me'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.toggle('active', t === tab);
+      });
+      const titles = { home: 'FastPay', deposit: 'Deposit', upi: 'UPI', team: 'Team', me: 'My Account' };
+      document.getElementById('topbar-title').textContent = titles[tab] || 'FastPay';
+
+      if (tab === 'deposit') renderTasks();
+      if (tab === 'upi') renderUPIAccounts();
+      if (tab === 'me') updateUI();
+    }
+
+    function goBackToApp() {
+      document.getElementById('screen-history').classList.remove('active');
+      document.getElementById('screen-app').classList.add('active');
+    }
+
+    // ════════════════════════════════════════════
+    // TASKS / DEPOSIT
+    // ════════════════════════════════════════════
+    function renderTasks() {
+      const tasks = BASE_TASKS.map(amount => ({
+        amount,
+        income: parseFloat((amount * INCOME_RATE).toFixed(2)),
+        rate: 9,
+        quota: parseFloat((amount + amount * INCOME_RATE).toFixed(2))
+      }));
+
+      if (sortOrder === 'high') tasks.sort((a, b) => b.amount - a.amount);
+      else tasks.sort((a, b) => a.amount - b.amount);
+
+      document.getElementById('task-list').innerHTML = tasks.map(t => `
     <div class="task-card">
       <div>
         <div class="tc-amount">₹${t.amount.toFixed(2)}</div>
@@ -916,206 +2017,206 @@ function renderTasks() {
       <button class="buy-btn" onclick="openPaymentModal(${t.amount}, ${t.income})">Buy</button>
     </div>
   `).join('');
-}
-
-function refreshTasks() {
-  const btn = document.getElementById('refresh-btn');
-  btn.style.opacity = '0.5';
-  btn.style.pointerEvents = 'none';
-  setTimeout(() => {
-    renderTasks();
-    btn.style.opacity = '1';
-    btn.style.pointerEvents = 'auto';
-    showToast('✅ Tasks refreshed!');
-  }, 800);
-}
-
-function sortTasks(order) {
-  sortOrder = order;
-  document.getElementById('sort-low').classList.toggle('active', order === 'low');
-  document.getElementById('sort-high').classList.toggle('active', order === 'high');
-  renderTasks();
-}
-
-function switchDepositTab(tab) {
-  document.getElementById('dep-tab-inr').classList.toggle('active', tab === 'INR');
-  document.getElementById('dep-tab-usdt').classList.toggle('active', tab === 'USDT');
-}
-
-// ════════════════════════════════════════════
-// PAYMENT MODAL
-// ════════════════════════════════════════════
-function openPaymentModal(amount, income) {
-  if (!currentUser) { showToast('Please login first'); return; }
-  currentPayAmount = amount;
-  currentPayIncome = income;
-
-  document.getElementById('pay-amount').textContent = fmt(amount);
-  document.getElementById('qr-amount').textContent = fmt(amount);
-  document.getElementById('utr-input').value = '';
-  document.getElementById('utr-input-qr').value = '';
-
-  // Generate QR for this UPI + amount
-  const upiString = `upi://pay?pa=${OWNER_UPI}&pn=FastPay&am=${amount}&cu=INR`;
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiString)}`;
-  document.getElementById('qr-img').src = qrUrl;
-
-  selectPayMethod('paytm');
-  startPayTimer(9 * 60 + 19);
-  document.getElementById('modal-payment').classList.add('open');
-}
-
-function selectPayMethod(method) {
-  selectedPayMethod = method;
-  ['paytm','phonepe','upi','manual'].forEach(m => {
-    document.getElementById('pm-' + m).classList.toggle('active', m === method);
-  });
-  const isQR = method === 'manual';
-  document.getElementById('pay-section-upi').style.display = isQR ? 'none' : 'block';
-  document.getElementById('pay-section-qr').style.display = isQR ? 'block' : 'none';
-
-  // Auto-open apps when selected
-  if (method === 'paytm') openPaytm();
-  if (method === 'phonepe') openPhonePe();
-  if (method === 'upi') openShareUPI();
-}
-
-function openPaytm() {
-  const url = `paytmmp://pay?pa=${OWNER_UPI}&pn=FastPay&am=${currentPayAmount}&cu=INR`;
-  const fallback = `https://paytm.com`;
-  tryDeepLink(url, fallback);
-}
-
-function openPhonePe() {
-  const url = `phonepe://pay?pa=${OWNER_UPI}&pn=FastPay&am=${currentPayAmount}&cu=INR&tn=FastPay`;
-  const fallback = `https://phon.pe/ru_pay`;
-  tryDeepLink(url, fallback);
-}
-
-function openShareUPI() {
-  const msg = `Pay ₹${currentPayAmount} to UPI: ${OWNER_UPI} (FastPay)`;
-  if (navigator.share) {
-    navigator.share({ title: 'FastPay UPI', text: msg }).catch(() => {});
-  } else {
-    navigator.clipboard.writeText(msg).catch(() => {});
-    showToast('UPI details copied! Share manually.');
-  }
-}
-
-function tryDeepLink(deepUrl, fallback) {
-  const start = Date.now();
-  const iframe = document.createElement('iframe');
-  iframe.style.display = 'none';
-  iframe.src = deepUrl;
-  document.body.appendChild(iframe);
-  setTimeout(() => {
-    document.body.removeChild(iframe);
-    if (Date.now() - start < 1500) {
-      // App not installed, open fallback
-      window.open(fallback, '_blank');
     }
-  }, 1200);
-  // Also try window.location for mobile
-  setTimeout(() => { window.location.href = deepUrl; }, 100);
-}
 
-function copyUPI() {
-  navigator.clipboard.writeText(OWNER_UPI).catch(() => {});
-  showToast('✅ UPI ID copied: ' + OWNER_UPI);
-}
-
-function startPayTimer(seconds) {
-  if (payTimer) clearInterval(payTimer);
-  let s = seconds;
-  const el = document.getElementById('pay-timer');
-  function tick() {
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    el.textContent = [h, m, sec].map(v => String(v).padStart(2, '0')).join(':');
-    if (s-- <= 0) clearInterval(payTimer);
-  }
-  tick();
-  payTimer = setInterval(tick, 1000);
-}
-
-async function submitPayment() {
-  const isQR = selectedPayMethod === 'manual';
-  const utr = document.getElementById(isQR ? 'utr-input-qr' : 'utr-input').value.trim();
-
-  if (!utr || utr.length < 12) {
-    showToast('⚠️ Please enter a valid 12-digit UTR number');
-    return;
-  }
-  if (!currentUser) return;
-
-  const btn = document.getElementById('pay-submit-btn');
-  btn.innerHTML = '<span class="spinner"></span> Processing...';
-  btn.disabled = true;
-
-  await new Promise(r => setTimeout(r, 1800));
-
-  // Update user balance & stats
-  currentUser.balance = parseFloat(currentUser.balance || 0) + currentPayAmount;
-  currentUser.todayReceived = parseFloat(currentUser.todayReceived || 0) + currentPayAmount;
-  const bonusEarned = parseFloat((currentPayAmount * INCOME_RATE).toFixed(2));
-  currentUser.bonus = parseFloat(currentUser.bonus || 0) + bonusEarned;
-  currentUser.balance += bonusEarned; // Add bonus to balance too
-
-  // Log transaction
-  if (!currentUser.history) currentUser.history = [];
-  currentUser.history.unshift({
-    id: Date.now(),
-    type: 'Recharge',
-    amount: currentPayAmount,
-    income: currentPayIncome,
-    bonus: bonusEarned,
-    utr,
-    method: selectedPayMethod,
-    date: new Date().toLocaleString('en-IN'),
-    status: 'Success'
-  });
-
-  await saveUser();
-  updateUI();
-  clearInterval(payTimer);
-  closeModal('modal-payment');
-  btn.innerHTML = 'Submit Payment';
-  btn.disabled = false;
-  showToast('✅ Payment submitted! ₹' + bonusEarned + ' bonus added');
-}
-
-// ════════════════════════════════════════════
-// UPI ACCOUNTS
-// ════════════════════════════════════════════
-function switchUpiTab(tab) {
-  document.getElementById('upi-tab-receive').classList.toggle('active', tab === 'receive');
-  document.getElementById('upi-tab-send').classList.toggle('active', tab === 'send');
-  document.getElementById('upi-receive-content').style.display = tab === 'receive' ? 'block' : 'none';
-  document.getElementById('upi-send-content').style.display = tab === 'send' ? 'block' : 'none';
-}
-
-function filterChip(filter) {
-  upiFilter = filter;
-  ['all','available','unavailable'].forEach(f => {
-    document.getElementById('chip-' + f).classList.toggle('active', f === filter);
-  });
-  renderUPIAccounts();
-}
-
-function renderUPIAccounts() {
-  if (!currentUser) return;
-  const accounts = currentUser.upiAccounts || [];
-
-  const renderList = (containerId, type) => {
-    let filtered = accounts.filter(a => a.type === type);
-    if (upiFilter === 'available') filtered = filtered.filter(a => a.status === 'enabled');
-    if (upiFilter === 'unavailable') filtered = filtered.filter(a => a.status !== 'enabled');
-
-    const el = document.getElementById(containerId);
-    if (!filtered.length) {
-      el.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:12px 0;text-align:center">No accounts configured</div>`;
-      return;
+    function refreshTasks() {
+      const btn = document.getElementById('refresh-btn');
+      btn.style.opacity = '0.5';
+      btn.style.pointerEvents = 'none';
+      setTimeout(() => {
+        renderTasks();
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        showToast('✅ Tasks refreshed!');
+      }, 800);
     }
-    el.innerHTML = filtered.map(a => `
+
+    function sortTasks(order) {
+      sortOrder = order;
+      document.getElementById('sort-low').classList.toggle('active', order === 'low');
+      document.getElementById('sort-high').classList.toggle('active', order === 'high');
+      renderTasks();
+    }
+
+    function switchDepositTab(tab) {
+      document.getElementById('dep-tab-inr').classList.toggle('active', tab === 'INR');
+      document.getElementById('dep-tab-usdt').classList.toggle('active', tab === 'USDT');
+    }
+
+    // ════════════════════════════════════════════
+    // PAYMENT MODAL
+    // ════════════════════════════════════════════
+    function openPaymentModal(amount, income) {
+      if (!currentUser) { showToast('Please login first'); return; }
+      currentPayAmount = amount;
+      currentPayIncome = income;
+
+      document.getElementById('pay-amount').textContent = fmt(amount);
+      document.getElementById('qr-amount').textContent = fmt(amount);
+      document.getElementById('utr-input').value = '';
+      document.getElementById('utr-input-qr').value = '';
+
+      // Generate QR for this UPI + amount
+      const upiString = `upi://pay?pa=${OWNER_UPI}&pn=FastPay&am=${amount}&cu=INR`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiString)}`;
+      document.getElementById('qr-img').src = qrUrl;
+
+      selectPayMethod('paytm');
+      startPayTimer(9 * 60 + 19);
+      document.getElementById('modal-payment').classList.add('open');
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      ['paytm', 'phonepe', 'upi', 'manual'].forEach(m => {
+        document.getElementById('pm-' + m).classList.toggle('active', m === method);
+      });
+      const isQR = method === 'manual';
+      document.getElementById('pay-section-upi').style.display = isQR ? 'none' : 'block';
+      document.getElementById('pay-section-qr').style.display = isQR ? 'block' : 'none';
+
+      // Auto-open apps when selected
+      if (method === 'paytm') openPaytm();
+      if (method === 'phonepe') openPhonePe();
+      if (method === 'upi') openShareUPI();
+    }
+
+    function openPaytm() {
+      const url = `paytmmp://pay?pa=${OWNER_UPI}&pn=FastPay&am=${currentPayAmount}&cu=INR`;
+      const fallback = `https://paytm.com`;
+      tryDeepLink(url, fallback);
+    }
+
+    function openPhonePe() {
+      const url = `phonepe://pay?pa=${OWNER_UPI}&pn=FastPay&am=${currentPayAmount}&cu=INR&tn=FastPay`;
+      const fallback = `https://phon.pe/ru_pay`;
+      tryDeepLink(url, fallback);
+    }
+
+    function openShareUPI() {
+      const msg = `Pay ₹${currentPayAmount} to UPI: ${OWNER_UPI} (FastPay)`;
+      if (navigator.share) {
+        navigator.share({ title: 'FastPay UPI', text: msg }).catch(() => { });
+      } else {
+        navigator.clipboard.writeText(msg).catch(() => { });
+        showToast('UPI details copied! Share manually.');
+      }
+    }
+
+    function tryDeepLink(deepUrl, fallback) {
+      const start = Date.now();
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = deepUrl;
+      document.body.appendChild(iframe);
+      setTimeout(() => {
+        document.body.removeChild(iframe);
+        if (Date.now() - start < 1500) {
+          // App not installed, open fallback
+          window.open(fallback, '_blank');
+        }
+      }, 1200);
+      // Also try window.location for mobile
+      setTimeout(() => { window.location.href = deepUrl; }, 100);
+    }
+
+    function copyUPI() {
+      navigator.clipboard.writeText(OWNER_UPI).catch(() => { });
+      showToast('✅ UPI ID copied: ' + OWNER_UPI);
+    }
+
+    function startPayTimer(seconds) {
+      if (payTimer) clearInterval(payTimer);
+      let s = seconds;
+      const el = document.getElementById('pay-timer');
+      function tick() {
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        el.textContent = [h, m, sec].map(v => String(v).padStart(2, '0')).join(':');
+        if (s-- <= 0) clearInterval(payTimer);
+      }
+      tick();
+      payTimer = setInterval(tick, 1000);
+    }
+
+    async function submitPayment() {
+      const isQR = selectedPayMethod === 'manual';
+      const utr = document.getElementById(isQR ? 'utr-input-qr' : 'utr-input').value.trim();
+
+      if (!utr || utr.length < 12) {
+        showToast('⚠️ Please enter a valid 12-digit UTR number');
+        return;
+      }
+      if (!currentUser) return;
+
+      const btn = document.getElementById('pay-submit-btn');
+      btn.innerHTML = '<span class="spinner"></span> Processing...';
+      btn.disabled = true;
+
+      await new Promise(r => setTimeout(r, 1800));
+
+      // Update user balance & stats
+      currentUser.balance = parseFloat(currentUser.balance || 0) + currentPayAmount;
+      currentUser.todayReceived = parseFloat(currentUser.todayReceived || 0) + currentPayAmount;
+      const bonusEarned = parseFloat((currentPayAmount * INCOME_RATE).toFixed(2));
+      currentUser.bonus = parseFloat(currentUser.bonus || 0) + bonusEarned;
+      currentUser.balance += bonusEarned; // Add bonus to balance too
+
+      // Log transaction
+      if (!currentUser.history) currentUser.history = [];
+      currentUser.history.unshift({
+        id: Date.now(),
+        type: 'Recharge',
+        amount: currentPayAmount,
+        income: currentPayIncome,
+        bonus: bonusEarned,
+        utr,
+        method: selectedPayMethod,
+        date: new Date().toLocaleString('en-IN'),
+        status: 'Success'
+      });
+
+      await saveUser();
+      updateUI();
+      clearInterval(payTimer);
+      closeModal('modal-payment');
+      btn.innerHTML = 'Submit Payment';
+      btn.disabled = false;
+      showToast('✅ Payment submitted! ₹' + bonusEarned + ' bonus added');
+    }
+
+    // ════════════════════════════════════════════
+    // UPI ACCOUNTS
+    // ════════════════════════════════════════════
+    function switchUpiTab(tab) {
+      document.getElementById('upi-tab-receive').classList.toggle('active', tab === 'receive');
+      document.getElementById('upi-tab-send').classList.toggle('active', tab === 'send');
+      document.getElementById('upi-receive-content').style.display = tab === 'receive' ? 'block' : 'none';
+      document.getElementById('upi-send-content').style.display = tab === 'send' ? 'block' : 'none';
+    }
+
+    function filterChip(filter) {
+      upiFilter = filter;
+      ['all', 'available', 'unavailable'].forEach(f => {
+        document.getElementById('chip-' + f).classList.toggle('active', f === filter);
+      });
+      renderUPIAccounts();
+    }
+
+    function renderUPIAccounts() {
+      if (!currentUser) return;
+      const accounts = currentUser.upiAccounts || [];
+
+      const renderList = (containerId, type) => {
+        let filtered = accounts.filter(a => a.type === type);
+        if (upiFilter === 'available') filtered = filtered.filter(a => a.status === 'enabled');
+        if (upiFilter === 'unavailable') filtered = filtered.filter(a => a.status !== 'enabled');
+
+        const el = document.getElementById(containerId);
+        if (!filtered.length) {
+          el.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:12px 0;text-align:center">No accounts configured</div>`;
+          return;
+        }
+        el.innerHTML = filtered.map(a => `
       <div class="account-card">
         <div class="ac-num">${a.number}</div>
         <div class="ac-name">${a.name}</div>
@@ -1129,143 +2230,143 @@ function renderUPIAccounts() {
         </div>
       </div>
     `).join('');
-  };
+      };
 
-  renderList('receive-accounts', 'receive');
-  renderList('send-accounts', 'send');
-}
+      renderList('receive-accounts', 'receive');
+      renderList('send-accounts', 'send');
+    }
 
-async function setAcctStatus(id, status) {
-  if (!currentUser) return;
-  currentUser.upiAccounts = (currentUser.upiAccounts || []).map(a =>
-    a.id === id ? {...a, status} : a
-  );
-  await saveUser();
-  renderUPIAccounts();
-  showToast(status === 'enabled' ? '✅ Account enabled' : 'Account disabled');
-}
+    async function setAcctStatus(id, status) {
+      if (!currentUser) return;
+      currentUser.upiAccounts = (currentUser.upiAccounts || []).map(a =>
+        a.id === id ? { ...a, status } : a
+      );
+      await saveUser();
+      renderUPIAccounts();
+      showToast(status === 'enabled' ? '✅ Account enabled' : 'Account disabled');
+    }
 
-function openAddAcct(type) {
-  addAcctType = type;
-  document.getElementById('acct-num').value = '';
-  document.getElementById('acct-name').value = '';
-  document.getElementById('acct-bank').value = '';
-  document.getElementById('modal-add-acct').classList.add('open');
-}
+    function openAddAcct(type) {
+      addAcctType = type;
+      document.getElementById('acct-num').value = '';
+      document.getElementById('acct-name').value = '';
+      document.getElementById('acct-bank').value = '';
+      document.getElementById('modal-add-acct').classList.add('open');
+    }
 
-async function saveAccount() {
-  const number = document.getElementById('acct-num').value.trim();
-  const name = document.getElementById('acct-name').value.trim();
-  const bank = document.getElementById('acct-bank').value.trim();
+    async function saveAccount() {
+      const number = document.getElementById('acct-num').value.trim();
+      const name = document.getElementById('acct-name').value.trim();
+      const bank = document.getElementById('acct-bank').value.trim();
 
-  if (!number || !name) { showToast('⚠️ Please fill all required fields'); return; }
+      if (!number || !name) { showToast('⚠️ Please fill all required fields'); return; }
 
-  const btn = document.getElementById('add-acct-btn');
-  btn.innerHTML = '<span class="spinner"></span> Saving...';
-  btn.disabled = true;
+      const btn = document.getElementById('add-acct-btn');
+      btn.innerHTML = '<span class="spinner"></span> Saving...';
+      btn.disabled = true;
 
-  if (!currentUser.upiAccounts) currentUser.upiAccounts = [];
-  currentUser.upiAccounts.push({
-    id: 'acct_' + Date.now(),
-    number, name, bank,
-    type: addAcctType,
-    status: 'enabled',
-    addedAt: new Date().toISOString()
-  });
+      if (!currentUser.upiAccounts) currentUser.upiAccounts = [];
+      currentUser.upiAccounts.push({
+        id: 'acct_' + Date.now(),
+        number, name, bank,
+        type: addAcctType,
+        status: 'enabled',
+        addedAt: new Date().toISOString()
+      });
 
-  await saveUser();
-  renderUPIAccounts();
-  closeModal('modal-add-acct');
-  btn.innerHTML = 'Save Account';
-  btn.disabled = false;
-  showToast('✅ Account added successfully');
-}
+      await saveUser();
+      renderUPIAccounts();
+      closeModal('modal-add-acct');
+      btn.innerHTML = 'Save Account';
+      btn.disabled = false;
+      showToast('✅ Account added successfully');
+    }
 
-// ════════════════════════════════════════════
-// TEAM
-// ════════════════════════════════════════════
-function copyInvite() {
-  navigator.clipboard.writeText(INVITE_URL).catch(() => {});
-  showToast('✅ Invite link copied!');
-}
+    // ════════════════════════════════════════════
+    // TEAM
+    // ════════════════════════════════════════════
+    function copyInvite() {
+      navigator.clipboard.writeText(INVITE_URL).catch(() => { });
+      showToast('✅ Invite link copied!');
+    }
 
-// ════════════════════════════════════════════
-// ME ACTIONS
-// ════════════════════════════════════════════
-function openTopup() {
-  document.getElementById('topup-amount').value = '';
-  document.getElementById('modal-topup').classList.add('open');
-}
+    // ════════════════════════════════════════════
+    // ME ACTIONS
+    // ════════════════════════════════════════════
+    function openTopup() {
+      document.getElementById('topup-amount').value = '';
+      document.getElementById('modal-topup').classList.add('open');
+    }
 
-function doTopup() {
-  const amount = parseFloat(document.getElementById('topup-amount').value);
-  if (!amount || amount < 200) { showToast('⚠️ Minimum deposit is ₹200'); return; }
-  closeModal('modal-topup');
-  openPaymentModal(amount, parseFloat((amount * INCOME_RATE).toFixed(2)));
-}
+    function doTopup() {
+      const amount = parseFloat(document.getElementById('topup-amount').value);
+      if (!amount || amount < 200) { showToast('⚠️ Minimum deposit is ₹200'); return; }
+      closeModal('modal-topup');
+      openPaymentModal(amount, parseFloat((amount * INCOME_RATE).toFixed(2)));
+    }
 
-function openWithdraw() {
-  updateUI();
-  document.getElementById('wd-amount').value = '';
-  document.getElementById('wd-acct').value = '';
-  document.getElementById('modal-withdraw').classList.add('open');
-}
+    function openWithdraw() {
+      updateUI();
+      document.getElementById('wd-amount').value = '';
+      document.getElementById('wd-acct').value = '';
+      document.getElementById('modal-withdraw').classList.add('open');
+    }
 
-async function doWithdraw() {
-  const amount = parseFloat(document.getElementById('wd-amount').value);
-  const acct = document.getElementById('wd-acct').value.trim();
+    async function doWithdraw() {
+      const amount = parseFloat(document.getElementById('wd-amount').value);
+      const acct = document.getElementById('wd-acct').value.trim();
 
-  if (!amount || amount <= 0) { showToast('⚠️ Enter a valid amount'); return; }
-  if (!acct) { showToast('⚠️ Enter bank account or UPI ID'); return; }
-  if (amount > parseFloat(currentUser.balance || 0)) { showToast('⚠️ Insufficient balance'); return; }
+      if (!amount || amount <= 0) { showToast('⚠️ Enter a valid amount'); return; }
+      if (!acct) { showToast('⚠️ Enter bank account or UPI ID'); return; }
+      if (amount > parseFloat(currentUser.balance || 0)) { showToast('⚠️ Insufficient balance'); return; }
 
-  const btn = document.getElementById('wd-btn');
-  btn.innerHTML = '<span class="spinner"></span> Processing...';
-  btn.disabled = true;
+      const btn = document.getElementById('wd-btn');
+      btn.innerHTML = '<span class="spinner"></span> Processing...';
+      btn.disabled = true;
 
-  await new Promise(r => setTimeout(r, 1200));
+      await new Promise(r => setTimeout(r, 1200));
 
-  currentUser.balance = parseFloat(currentUser.balance || 0) - amount;
-  if (!currentUser.history) currentUser.history = [];
-  currentUser.history.unshift({
-    id: Date.now(),
-    type: 'Withdrawal',
-    amount: -amount,
-    account: acct,
-    date: new Date().toLocaleString('en-IN'),
-    status: 'Pending'
-  });
+      currentUser.balance = parseFloat(currentUser.balance || 0) - amount;
+      if (!currentUser.history) currentUser.history = [];
+      currentUser.history.unshift({
+        id: Date.now(),
+        type: 'Withdrawal',
+        amount: -amount,
+        account: acct,
+        date: new Date().toLocaleString('en-IN'),
+        status: 'Pending'
+      });
 
-  await saveUser();
-  updateUI();
-  closeModal('modal-withdraw');
-  btn.innerHTML = 'Submit Withdrawal';
-  btn.disabled = false;
-  showToast('✅ Withdrawal request submitted! Processing in 24hrs');
-}
+      await saveUser();
+      updateUI();
+      closeModal('modal-withdraw');
+      btn.innerHTML = 'Submit Withdrawal';
+      btn.disabled = false;
+      showToast('✅ Withdrawal request submitted! Processing in 24hrs');
+    }
 
-function openWhatsApp() {
-  const msg = encodeURIComponent('Hi, I need help with FastPay');
-  window.open(`https://wa.me/${WHATSAPP_NUM}?text=${msg}`, '_blank');
-}
+    function openWhatsApp() {
+      const msg = encodeURIComponent('Hi, I need help with FastPay');
+      window.open(`https://wa.me/${WHATSAPP_NUM}?text=${msg}`, '_blank');
+    }
 
-// ════════════════════════════════════════════
-// HISTORY
-// ════════════════════════════════════════════
-function openHistory(type) {
-  const titles = { recharge:'Recharge History', token:'Token History', withdrawal:'Withdrawal History' };
-  document.getElementById('history-title').textContent = titles[type];
+    // ════════════════════════════════════════════
+    // HISTORY
+    // ════════════════════════════════════════════
+    function openHistory(type) {
+      const titles = { recharge: 'Recharge History', token: 'Token History', withdrawal: 'Withdrawal History' };
+      document.getElementById('history-title').textContent = titles[type];
 
-  const all = currentUser.history || [];
-  const filtered = all.filter(h => {
-    if (type === 'recharge') return h.type === 'Recharge';
-    if (type === 'withdrawal') return h.type === 'Withdrawal';
-    return true; // token = all
-  });
+      const all = currentUser.history || [];
+      const filtered = all.filter(h => {
+        if (type === 'recharge') return h.type === 'Recharge';
+        if (type === 'withdrawal') return h.type === 'Withdrawal';
+        return true; // token = all
+      });
 
-  const content = document.getElementById('history-content');
-  if (!filtered.length) {
-    content.innerHTML = `
+      const content = document.getElementById('history-content');
+      if (!filtered.length) {
+        content.innerHTML = `
       <div class="empty-state">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;margin-bottom:12px">
           <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
@@ -1273,9 +2374,9 @@ function openHistory(type) {
         </svg>
         <div>No ${titles[type].toLowerCase()} yet</div>
       </div>`;
-  } else {
-    content.innerHTML = `<div style="border:1.5px solid var(--border);border-radius:14px;padding:0 16px">` +
-      filtered.map(h => `
+      } else {
+        content.innerHTML = `<div style="border:1.5px solid var(--border);border-radius:14px;padding:0 16px">` +
+          filtered.map(h => `
         <div class="history-item">
           <div>
             <div class="hi-type">${h.type}</div>
@@ -1290,42 +2391,43 @@ function openHistory(type) {
           </div>
         </div>
       `).join('') + `</div>`;
-  }
+      }
 
-  document.getElementById('screen-app').classList.remove('active');
-  document.getElementById('screen-history').classList.add('active');
-}
+      document.getElementById('screen-app').classList.remove('active');
+      document.getElementById('screen-history').classList.add('active');
+    }
 
-// ════════════════════════════════════════════
-// MODAL UTILS
-// ════════════════════════════════════════════
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-  if (id === 'modal-payment' && payTimer) clearInterval(payTimer);
-}
+    // ════════════════════════════════════════════
+    // MODAL UTILS
+    // ════════════════════════════════════════════
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'modal-payment' && payTimer) clearInterval(payTimer);
+    }
 
-function handleOverlayClick(e, modalId) {
-  if (e.target === document.getElementById(modalId)) closeModal(modalId);
-}
+    function handleOverlayClick(e, modalId) {
+      if (e.target === document.getElementById(modalId)) closeModal(modalId);
+    }
 
-// ════════════════════════════════════════════
-// TOAST
-// ════════════════════════════════════════════
-let toastTimer;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
-}
+    // ════════════════════════════════════════════
+    // TOAST
+    // ════════════════════════════════════════════
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
 
-// ════════════════════════════════════════════
-// UTILS
-// ════════════════════════════════════════════
-function sanitizeKey(str) {
-  return str.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-}
-</script>
+    // ════════════════════════════════════════════
+    // UTILS
+    // ════════════════════════════════════════════
+    function sanitizeKey(str) {
+      return str.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+    }
+  </script>
 </body>
+
 </html>
